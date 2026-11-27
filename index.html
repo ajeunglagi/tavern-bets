@@ -345,10 +345,6 @@
       <span class="badge testnet" data-i18n="badge_testnet">Test-GNOT only — not real money</span>
       <span class="badge">Gnome Tavern Hackathon</span>
     </div>
-<div class="top-actions">
-      <button type="button" class="btn primary" id="create-btn" data-i18n="create_market">+ Create a new market</button>
-      <a class="btn" id="faucet-btn" href="https://faucet.gno.land" target="_blank" rel="noopener" data-i18n="faucet">Faucet test-GNOT</a>
-    </div>
     </section>
     <section class="panel">
       <div class="panel-toolbar">
@@ -1750,7 +1746,6 @@ try {
 } catch (e) {}
 applyLang(curLang);
 
-document.getElementById("create-btn").addEventListener("click", onCreateClick);
 document.getElementById("create-submit-btn").addEventListener("click", submitCreateMarket);
 document.getElementById("create-cancel-btn").addEventListener("click", function () {
   document.getElementById("create-form").style.display = "none";
