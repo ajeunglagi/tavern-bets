@@ -13,6 +13,9 @@
     --text: #f3ede4;
     --muted: #a89a8a;
     --amber: #e8a33d;
+    --nav-bg: #100d0b;
+    --blue: #2f6bff;
+    --blue-dark: #2456cc;
     --green: #4caf7d;
     --green-dark: #2e7d54;
     --red: #d96a5f;
@@ -26,11 +29,7 @@
     line-height: 1.5;
   }
   a { color: var(--link); }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
-  header { padding: 8px 0 4px; }
-  h1 { font-size: 2rem; margin: 0; letter-spacing: -0.5px; }
-  h1 .tavern { color: var(--amber); }
-  .lang-switch { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 4px; }
+  .lang-switch { display: flex; gap: 6px; }
   .lang-switch button {
     background: none; border: 1px solid var(--card-border); color: var(--muted);
     border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
@@ -121,6 +120,18 @@
   #wallet-msg { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; min-height: 1.2em; word-break: break-word; }
   #wallet-msg.error { color: #f5c0b5; }
   #wallet-msg.ok { color: #7fd6a4; }
+  #google-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 2px; }
+  #google-btn-wrap { display: inline-flex; }
+  .google-btn { background: #fff; color: #1f1f1f; border-color: #747775; display: inline-flex; align-items: center; gap: 10px; }
+  .google-btn:hover { border-color: var(--amber); }
+  .google-btn svg { width: 20px; height: 20px; flex: none; }
+  #google-signedin { display: inline-flex; align-items: center; gap: 8px; }
+  #google-avatar { width: 28px; height: 28px; border-radius: 50%; }
+  #google-name { font-weight: 600; }
+  #google-msg { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; min-height: 1.2em; word-break: break-word; }
+  #google-msg.error { color: #f5c0b5; }
+  #google-msg.ok { color: #7fd6a4; }
+  .google-note { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
   #create-form { margin-top: 12px; }
   #create-form label { display: block; margin-bottom: 10px; font-size: 0.9rem; color: var(--muted); }
   #create-form input[type="text"], #create-form input[type="number"] {
@@ -137,39 +148,215 @@
   .social-row a { color: var(--muted); display: inline-flex; }
   .social-row a:hover { color: var(--amber); }
   .social-row svg { width: 22px; height: 22px; display: block; }
+
+  /* ---- GnoSwap-style top nav ---- */
+  .topnav { position: sticky; top: 0; z-index: 60; background: var(--nav-bg); border-bottom: 1px solid var(--card-border); }
+  .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
+  .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .brand .tavern { color: var(--amber); }
+  .nav-links { display: flex; align-items: center; gap: 2px; }
+  .nav-links a, .nav-links button { background: none; border: none; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .nav-links a:hover, .nav-links button:hover { color: var(--text); background: #241d17; }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .icon-btn { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; color: var(--muted); cursor: pointer; padding: 0; }
+  .icon-btn:hover { color: var(--text); border-color: var(--amber); }
+  .icon-btn svg { width: 18px; height: 18px; display: block; }
+  .icon-btn[aria-expanded="true"] { color: var(--amber); border-color: var(--amber); }
+  .btn.receive { background: var(--blue); border-color: var(--blue); color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; }
+  .btn.receive:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+  .btn.receive svg { width: 16px; height: 16px; }
+  .pop-wrap { position: relative; }
+  .account-chip { display: inline-flex; align-items: center; gap: 8px; background: #262019; border: 1px solid var(--card-border); border-radius: 999px; padding: 4px 12px 4px 5px; color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer; font-family: inherit; white-space: nowrap; max-width: 220px; }
+  .account-chip:hover { border-color: var(--amber); }
+  .account-chip .chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .account-chip .chip-avatar { width: 26px; height: 26px; border-radius: 50%; display: block; flex: none; }
+  .account-chip .chip-g { width: 26px; height: 26px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .account-chip .chip-g svg { width: 16px; height: 16px; }
+  .account-chip .chip-wallet-ic { width: 26px; height: 26px; border-radius: 50%; background: #123524; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #7fd6a4; }
+  .account-chip .chip-wallet-ic svg { width: 15px; height: 15px; }
+  .account-chip .chev { width: 14px; height: 14px; color: var(--muted); flex: none; }
+  .dropdown { display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 300px; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.55); z-index: 70; }
+  .dropdown.open { display: block; }
+  .dropdown h3 { margin: 0 0 8px; font-size: 0.95rem; }
+  .dropdown .dropdown-note { font-size: 0.9rem; color: var(--muted); margin: 4px 0 0; }
+  .acct-section { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--card-border); }
+  .acct-section:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  .acct-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+  .acct-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+  .acct-row .addr { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95rem; color: #7fd6a4; word-break: break-all; }
+  .acct-row .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .acct-row .who img { width: 28px; height: 28px; border-radius: 50%; flex: none; }
+  .acct-row .who .nm { font-weight: 600; word-break: break-word; }
+  .acct-row .who .em { font-size: 0.8rem; color: var(--muted); word-break: break-all; }
+  .acct-row .val { color: var(--muted); font-size: 0.9rem; }
+  .warning-box { background: #3a2c14; border: 1px solid #6b4d1f; color: #f5d9a0; border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; margin-top: 10px; }
+  .warning-box a { color: #f5d9a0; font-weight: 700; }
+  .msg-line { font-size: 0.85rem; color: var(--muted); margin-top: 8px; min-height: 1.2em; word-break: break-word; }
+  .msg-line.error { color: #f5c0b5; }
+  .msg-line.ok { color: #7fd6a4; }
+  .dropdown .setting-label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+  .search-bar { display: none; border-top: 1px solid var(--card-border); }
+  .search-bar.open { display: block; }
+  .search-bar .search-inner { max-width: 1200px; margin: 0 auto; padding: 10px 16px; }
+  .search-bar input, #mobile-menu input[type="search"] { width: 100%; padding: 10px 12px; background: var(--card); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 1rem; font-family: inherit; }
+  #menu-toggle { display: none; }
+  #mobile-menu { display: none; border-top: 1px solid var(--card-border); }
+  #mobile-menu .mobile-inner { max-width: 1200px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  #mobile-menu a.mnav, #mobile-menu button.mnav { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--text); text-decoration: none; font-size: 1rem; font-weight: 600; padding: 10px 4px; cursor: pointer; font-family: inherit; }
+  #mobile-menu .btn.receive { width: auto; align-self: flex-start; }
+  #mobile-menu .mobile-note { font-size: 0.85rem; color: var(--muted); margin: 0; }
+  /* ---- Page layout: hero left, markets panel right ---- */
+  .page { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; }
+  .layout { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(400px, 7fr); gap: 36px; align-items: start; }
+  .hero { padding-top: 20px; min-width: 0; }
+  .hero-title { font-size: 3rem; line-height: 1.05; letter-spacing: -1px; margin: 0 0 12px; }
+  .hero-title .accent { color: var(--amber); }
+  .hero-sub { font-size: 1.3rem; color: var(--text); margin: 0 0 16px; }
+  .panel { min-width: 0; }
+  .panel-toolbar { margin-bottom: 4px; }
+  .panel-toolbar label { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  main, section { scroll-margin-top: 76px; }
+  @media (max-width: 1024px) {
+    .nav-links a, .nav-links button { padding: 8px 8px; font-size: 0.9rem; }
+    .nav-inner { gap: 8px; }
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 8px; }
+    .hero { padding-top: 4px; }
+    .hero-title { font-size: 2.4rem; }
+  }
+  @media (max-width: 720px) {
+    .nav-links, #search-toggle, #receive-btn, #bell-btn, #gear-btn { display: none; }
+    #menu-toggle { display: inline-flex; }
+    #mobile-menu.open { display: block; }
+    .search-bar, .search-bar.open { display: none; }
+    .hero-title { font-size: 2rem; }
+    .hero-sub { font-size: 1.1rem; }
+    .account-chip { max-width: 160px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <button type="button" data-lang="en" class="active">EN</button>
-      <button type="button" data-lang="ru">RU</button>
-      <button type="button" data-lang="zh">中文</button>
+<nav class="topnav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="tavern">Tavern</span> Bets</a>
+    <div class="nav-links" id="nav-links">
+      <a href="#markets" data-i18n="nav_markets">Markets</a>
+      <button type="button" id="nav-create" data-i18n="nav_create">Create Market</button>
+      <a href="#how" data-i18n="nav_how">How to Play</a>
+      <a href="https://faucet.gno.land" target="_blank" rel="noopener" data-i18n="nav_faucet">Faucet</a>
+      <a href="https://dorahacks.io/hackathon/gnome-tavern" target="_blank" rel="noopener">DoraHacks</a>
     </div>
-    <h1><span class="tavern">Tavern</span> Bets</h1>
-    <p class="tagline" data-i18n="tagline">Mini prediction market on Gno.land — create yes/no questions, bet test-GNOT, winners split the pool pro-rata.</p>
-    <div class="badges">
-      <span class="badge live">● Onyx testnet</span>
-      <span class="badge testnet" data-i18n="badge_testnet">Test-GNOT only — not real money</span>
-      <span class="badge">Gnome Tavern Hackathon</span>
-    </div>
-    <div class="top-actions">
-      <button type="button" class="btn primary" id="create-btn" data-i18n="create_market">+ Create a new market</button>
-      <a class="btn" id="faucet-btn" href="https://faucet.gno.land" target="_blank" rel="noopener" data-i18n="faucet">Faucet test-GNOT</a>
-    </div>
-    <div id="wallet-box">
+    <div class="nav-right">
+      <button type="button" id="search-toggle" class="icon-btn" aria-label="Search markets" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+      <a class="btn receive" id="receive-btn" href="https://faucet.gno.land" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="receive">Receive</span></a>
+      <div class="pop-wrap">
+        <button type="button" id="account-chip" class="account-chip" aria-expanded="false" aria-haspopup="true"><span id="chip-icon"></span><span id="chip-label" class="chip-label">Connect</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div id="account-menu" class="dropdown" role="menu" aria-label="Account">
+          <h3 data-i18n="account_title">Account</h3>
+          <div class="acct-section">
+            <div class="acct-label" data-i18n="account_wallet">Adena wallet</div>
+<div id="wallet-box">
       <button id="wallet-connect-btn" type="button" class="btn" data-i18n="connect_wallet">Connect Adena Wallet</button>
       <span id="wallet-connected" style="display:none">
         <span class="addr" id="wallet-addr"></span>
         <button id="wallet-disconnect-btn" type="button" class="btn ghost" data-i18n="disconnect">Disconnect</button>
       </span>
-      <label id="wallet-amount-wrap" style="display:none"><span data-i18n="bet_amount">Bet amount (GNOT)</span>
+    </div>
+<div id="wallet-msg" role="status"></div>
+            <div class="acct-row" id="balance-row" style="display:none"><span class="acct-label" data-i18n="account_balance">Balance</span><span id="account-balance" class="val"></span></div>
+          </div>
+          <div class="acct-section">
+            <div class="acct-label" data-i18n="account_google">Google</div>
+<div id="google-box">
+      <div id="google-btn-wrap" style="display:none"></div>
+      <button id="google-signin-btn" type="button" class="btn google-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg><span data-i18n="google_signin">Sign in with Google</span></button>
+      <span id="google-signedin" style="display:none">
+        <img id="google-avatar" alt="" width="28" height="28">
+        <span id="google-name"></span>
+        <button id="google-signout-btn" type="button" class="btn ghost" data-i18n="google_signout">Sign out</button>
+      </span>
+    </div>
+<div id="google-msg" role="status"></div>
+<p class="google-note" data-i18n="google_note">Google sign-in is for identity only — betting, claiming and creating markets still need your Adena wallet.</p>
+            <div id="social-warning" class="warning-box" style="display:none"><span data-i18n="account_social_warning">You're using a social login — install Adena &amp; log in with the same account for full wallet features.</span> <a href="https://adena.app" target="_blank" rel="noopener" data-i18n="wallet_install">Install Adena</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="pop-wrap">
+        <button type="button" id="bell-btn" class="icon-btn" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+        <div id="bell-panel" class="dropdown">
+          <h3 data-i18n="notifications_title">Notifications</h3>
+          <p class="dropdown-note" data-i18n="notifications_empty">No notifications yet.</p>
+        </div>
+      </div>
+      <div class="pop-wrap">
+        <button type="button" id="gear-btn" class="icon-btn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div id="gear-menu" class="dropdown">
+          <h3 data-i18n="settings_title">Settings</h3>
+          <div class="setting-label" data-i18n="language_label">Language</div>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-lang="en" class="active">EN</button>
+            <button type="button" data-lang="ru">RU</button>
+            <button type="button" data-lang="zh">中文</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="menu-toggle" class="icon-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    </div>
+  </div>
+  <div id="search-bar" class="search-bar">
+    <div class="search-inner"><input id="search-input" type="search" data-i18n-placeholder="search_placeholder" placeholder="Search markets…" autocomplete="off" aria-label="Search markets"></div>
+  </div>
+  <div id="mobile-menu">
+    <div class="mobile-inner">
+      <a class="mnav" href="#markets" data-i18n="nav_markets">Markets</a>
+      <button type="button" class="mnav" id="nav-create-mobile" data-i18n="nav_create">Create Market</button>
+      <a class="mnav" href="#how" data-i18n="nav_how">How to Play</a>
+      <a class="mnav" href="https://faucet.gno.land" target="_blank" rel="noopener" data-i18n="nav_faucet">Faucet</a>
+      <a class="mnav" href="https://dorahacks.io/hackathon/gnome-tavern" target="_blank" rel="noopener">DoraHacks</a>
+      <a class="btn receive" id="receive-btn-mobile" href="https://faucet.gno.land" target="_blank" rel="noopener"><span data-i18n="receive">Receive</span></a>
+      <input id="search-input-mobile" type="search" data-i18n-placeholder="search_placeholder" placeholder="Search markets…" autocomplete="off" aria-label="Search markets">
+      <p class="mobile-note"><span data-i18n="notifications_title">Notifications</span>: <span data-i18n="notifications_empty">No notifications yet.</span></p>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="zh">中文</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="page" id="top">
+  <div class="layout">
+    <section class="hero">
+      <h1 class="hero-title"><span class="accent" data-i18n="hero_bet">Bet</span> <span data-i18n="hero_and">and</span> <span class="accent" data-i18n="hero_win">Win</span> <span data-i18n="hero_on">on Tavern Bets</span></h1>
+      <p class="hero-sub" data-i18n="hero_sub">the mini prediction market on Gno.land</p>
+<div class="social-row" role="group" aria-label="Social links">
+      <a href="https://github.com/ajeunglagi/tavern-bets" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a href="https://docs.gno.land" target="_blank" rel="noopener" aria-label="Docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></a>
+      <a href="https://discord.com/invite/gnoland" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885 1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.319 13.58.126 18.058a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.994 3.031.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.873-.892.077.077 0 0 1-.007-.13c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.13 12.3 12.3 0 0 1-1.874.891.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.031.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.419 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.419 0 1.333-.956 2.419-2.157 2.419z"/></svg></a>
+      <!-- TODO: replace "#" with the real Medium link — Ayah to provide (no official Gno.land Medium found). -->
+      <a href="#" aria-label="Medium (link coming soon)" title="Medium link — to be added"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg></a>
+      <a href="https://x.com/iftahiftoh" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+    </div>
+<p class="tagline" data-i18n="tagline">Mini prediction market on Gno.land — create yes/no questions, bet test-GNOT, winners split the pool pro-rata.</p>
+<div class="badges">
+      <span class="badge live">● Onyx testnet</span>
+      <span class="badge testnet" data-i18n="badge_testnet">Test-GNOT only — not real money</span>
+      <span class="badge">Gnome Tavern Hackathon</span>
+    </div>
+<div class="top-actions">
+      <button type="button" class="btn primary" id="create-btn" data-i18n="create_market">+ Create a new market</button>
+      <a class="btn" id="faucet-btn" href="https://faucet.gno.land" target="_blank" rel="noopener" data-i18n="faucet">Faucet test-GNOT</a>
+    </div>
+    </section>
+    <section class="panel">
+      <div class="panel-toolbar">
+<label id="wallet-amount-wrap" style="display:none"><span data-i18n="bet_amount">Bet amount (GNOT)</span>
         <input id="wallet-amount" type="number" min="0.000001" step="0.000001" value="1" inputmode="decimal">
       </label>
-    </div>
-    <div id="wallet-msg" role="status"></div>
-    <div id="create-form" class="card" style="display:none">
+      </div>
+<div id="create-form" class="card" style="display:none">
       <label><span data-i18n="create_question">Question (yes/no)</span>
         <input id="create-question" type="text" maxlength="200" autocomplete="off">
       </label>
@@ -182,12 +369,12 @@
       </div>
       <div id="create-feedback" class="bet-feedback"></div>
     </div>
-  </header>
-
   <div id="statusbar"><span class="dot"></span><span id="status-text">Loading markets from the chain…</span><button id="refresh-btn" type="button" data-i18n="refresh">Refresh</button></div>
   <div id="snapshot-banner"></div>
 
   <main id="markets"></main>
+    </section>
+  </div>
 
   <section class="how">
     <h2 data-i18n="how_to_play">How to play</h2>
@@ -200,18 +387,12 @@
   </section>
 
   <footer>
-    <div class="social-row" role="group" aria-label="Social links">
-      <a href="https://github.com/ajeunglagi/tavern-bets" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
-      <a href="https://docs.gno.land" target="_blank" rel="noopener" aria-label="Docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></a>
-      <a href="https://discord.com/invite/gnoland" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885 1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.319 13.58.126 18.058a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.994 3.031.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.873-.892.077.077 0 0 1-.007-.13c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.13 12.3 12.3 0 0 1-1.874.891.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.031.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.419 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.419 0 1.333-.956 2.419-2.157 2.419z"/></svg></a>
-      <!-- TODO: replace "#" with the real Medium link — Ayah to provide (no official Gno.land Medium found). -->
-      <a href="#" aria-label="Medium (link coming soon)" title="Medium link — to be added"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg></a>
-      <a href="https://x.com/iftahiftoh" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
-    </div>
+    
     <a href="https://dorahacks.io/hackathon/gnome-tavern" target="_blank" rel="noopener">DoraHacks — Gnome Tavern</a>
     <p data-i18n="footer_text">Tavern Bets — solo entry by ajeunglagi for the Gnome Tavern Hackathon. Market data comes straight from the Onyx testnet.</p>
   </footer>
 </div>
+
 
 <script>
 "use strict";
@@ -249,6 +430,23 @@ var CREATE_GAS_WANTED = 6000000;
 var walletAddress = null;
 var walletEventsBound = false;
 
+/* Google sign-in (IDENTITY ONLY — it CANNOT sign Gno transactions).
+ * Google Identity Services (GIS) needs a Google OAuth client ID for the
+ * origin https://ajeunglagi.github.io. Create it in Google Cloud Console:
+ * APIs & Services > Credentials > Create Credentials > OAuth client ID >
+ * Web application, then add https://ajeunglagi.github.io under
+ * "Authorized JavaScript origins" and paste the client ID below.
+ * Until a real client ID is set, the button shows a "not set up yet"
+ * message and sign-in does nothing (the GIS library is not even loaded,
+ * so the page makes no Google request).
+ * Betting / claiming / creating markets ALWAYS needs the Adena wallet —
+ * Google sign-in only shows who you are (name/email/picture from the ID
+ * token). The ID token is decoded locally and NEVER sent to any server
+ * (there is no backend). */
+var GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID";
+var googleUser = null; // {name, email, picture} — identity only, never used for betting
+var gisReady = false;
+
 function hasAdena() {
   return typeof window !== "undefined" && !!window.adena;
 }
@@ -283,6 +481,7 @@ function updateWalletUI() {
     var addrEl = document.getElementById("wallet-addr");
     if (addrEl) addrEl.textContent = shortAddr(walletAddress);
   }
+  updateAccountMenuState();
 }
 
 function setWallet(address, silent) {
@@ -299,6 +498,117 @@ function disconnectWallet(silent) {
   updateWalletUI();
   if (!silent) showWalletMsg(t("wallet_disconnected"));
   if (lastMarkets) renderMarkets(lastMarkets);
+}
+
+function googleClientIdSet() {
+  return !!GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== "YOUR_GOOGLE_CLIENT_ID";
+}
+
+function showGoogleMsg(msg, kind) {
+  var elx = document.getElementById("google-msg");
+  if (!elx) return;
+  elx.textContent = msg || "";
+  elx.className = kind || "";
+}
+
+function updateGoogleUI() {
+  var signedIn = !!googleUser;
+  var customBtn = document.getElementById("google-signin-btn");
+  var gisWrap = document.getElementById("google-btn-wrap");
+  var signedBox = document.getElementById("google-signedin");
+  if (customBtn) customBtn.style.display = (signedIn || (googleClientIdSet() && gisReady)) ? "none" : "";
+  if (gisWrap) gisWrap.style.display = (!signedIn && googleClientIdSet() && gisReady) ? "" : "none";
+  if (signedBox) signedBox.style.display = signedIn ? "" : "none";
+  if (signedIn) {
+    var nameEl = document.getElementById("google-name");
+    if (nameEl) nameEl.textContent = fmt(t("google_signed_in_as"), { name: googleUser.name || googleUser.email || "" });
+    var av = document.getElementById("google-avatar");
+    if (av) {
+      if (googleUser.picture) { av.src = googleUser.picture; av.style.display = ""; }
+      else { av.removeAttribute("src"); av.style.display = "none"; }
+    }
+  }
+  updateAccountMenuState();
+}
+
+function decodeJwtPayload(jwt) {
+  // ID token payload is base64url JSON; decode locally, never send anywhere.
+  try {
+    var parts = String(jwt).split(".");
+    if (parts.length !== 3) return null;
+    var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  } catch (e) { return null; }
+}
+
+function handleGoogleCredential(resp) {
+  var cred = resp && resp.credential;
+  var payload = cred ? decodeJwtPayload(cred) : null;
+  if (!payload || !payload.email) { showGoogleMsg(t("google_signin_failed"), "error"); return; }
+  googleUser = { name: payload.name || "", email: payload.email, picture: payload.picture || "" };
+  try { localStorage.setItem("tavernbets-google", JSON.stringify(googleUser)); } catch (e) {}
+  updateGoogleUI();
+  showGoogleMsg(t("google_signed_in"), "ok");
+}
+
+function loadGisScript(cb) {
+  if (typeof google !== "undefined" && google.accounts && google.accounts.id) { cb(true); return; }
+  var s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client";
+  s.async = true; s.defer = true;
+  s.onload = function () { cb(true); };
+  s.onerror = function () { cb(false); };
+  document.head.appendChild(s);
+}
+
+function initGis() {
+  try {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+    google.accounts.id.renderButton(document.getElementById("google-btn-wrap"), { theme: "outline", size: "large", text: "signin_with", width: 260 });
+    gisReady = true;
+    showGoogleMsg("");
+    updateGoogleUI();
+  } catch (e) {
+    showGoogleMsg(t("google_load_failed"), "error");
+  }
+}
+
+function setupGoogleButton() {
+  // Fallback button click: client ID not set yet, or GIS failed to load.
+  if (!googleClientIdSet()) { showGoogleMsg(t("google_not_setup"), "error"); return; }
+  showGoogleMsg(t("google_loading"));
+  loadGisScript(function (ok) {
+    if (!ok) { showGoogleMsg(t("google_load_failed"), "error"); updateGoogleUI(); return; }
+    initGis();
+  });
+}
+
+function initGoogleSignIn() {
+  // Restore the saved Google identity (display only — it never authorises a bet).
+  try {
+    var saved = localStorage.getItem("tavernbets-google");
+    if (saved) { var p = JSON.parse(saved); if (p && (p.name || p.email)) googleUser = p; }
+  } catch (e) {}
+  updateGoogleUI();
+  if (!googleClientIdSet()) return; // placeholder state: no GIS load, no Google request
+  loadGisScript(function (ok) {
+    if (!ok) { showGoogleMsg(t("google_load_failed"), "error"); updateGoogleUI(); return; }
+    initGis();
+  });
+}
+
+function signOutGoogle() {
+  googleUser = null;
+  try { localStorage.removeItem("tavernbets-google"); } catch (e) {}
+  try {
+    if (typeof google !== "undefined" && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  } catch (e) {}
+  updateGoogleUI();
+  showGoogleMsg(t("google_signed_out"));
 }
 
 function ensureOnyxNetwork() {
@@ -335,6 +645,7 @@ function bindWalletEvents() {
 }
 
 function connectWallet() {
+  openAccountMenu();
   if (!hasAdena()) { showNotInstalled(); return; }
   showWalletMsg("");
   window.adena.AddEstablish("Tavern Bets").then(function (res) {
@@ -448,10 +759,11 @@ function claimViaAdena(market, func, feedbackEl, card) {
     .then(function () { card.classList.remove("busy"); });
 }
 
-function onCreateClick() {
+function onCreateClick(ev) {
   var form = document.getElementById("create-form");
   if (!walletAddress) {
     showWalletMsg(t("connect_to_create"), "error");
+    if (ev && ev.stopPropagation) ev.stopPropagation();
     connectWallet();
     return;
   }
@@ -461,6 +773,7 @@ function onCreateClick() {
     var q = document.getElementById("create-question");
     if (q) q.focus();
     setFeedback(document.getElementById("create-feedback"), "");
+    try { form.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
   }
 }
 
@@ -563,7 +876,43 @@ var STRINGS = {
     create_sending: "Creating market — approve it in Adena…",
     create_sent: "Market created!",
     create_failed: "Market creation failed",
-    create_invalid: "Enter a question and a duration between 1 and 525600 minutes."
+    create_invalid: "Enter a question and a duration between 1 and 525600 minutes.",
+    google_signin: "Sign in with Google",
+    google_signout: "Sign out",
+    google_signed_in_as: "Signed in as {name}",
+    google_note: "Google sign-in is for identity only — betting, claiming and creating markets still need your Adena wallet.",
+    google_not_setup: "Google sign-in is not set up yet — the site owner needs to add a Google OAuth client ID.",
+    google_signin_failed: "Google sign-in failed.",
+    google_load_failed: "Could not load Google sign-in. Check your connection and try again.",
+    google_signed_in: "Signed in with Google.",
+    google_signed_out: "Signed out of Google.",
+    google_loading: "Loading Google sign-in…",
+    nav_markets: "Markets",
+    nav_create: "Create Market",
+    nav_how: "How to Play",
+    nav_faucet: "Faucet",
+    nav_dorahacks: "DoraHacks",
+    receive: "Receive",
+    hero_bet: "Bet",
+    hero_and: "and",
+    hero_win: "Win",
+    hero_on: "on Tavern Bets",
+    hero_sub: "the mini prediction market on Gno.land",
+    search_placeholder: "Search markets…",
+    no_search_results: "No markets match your search.",
+    account_title: "Account",
+    account_wallet: "Adena wallet",
+    account_google: "Google",
+    account_not_connected: "Not connected",
+    account_not_signed_in: "Not signed in",
+    account_social_warning: "You're using a social login — install Adena & log in with the same account for full wallet features.",
+    account_balance: "Balance",
+    account_balance_unavailable: "Balance unavailable",
+    notifications_title: "Notifications",
+    notifications_empty: "No notifications yet.",
+    settings_title: "Settings",
+    language_label: "Language",
+    connect: "Connect",
   },
   ru: {
     meta_description: "Tavern Bets: мини-рынок предсказаний в тестовой сети Gno.land Onyx. Создавайте вопросы «да/нет», ставьте test-GNOT, победители делят пул поровну.",
@@ -638,7 +987,43 @@ var STRINGS = {
     create_sending: "Создание рынка — подтвердите в Adena…",
     create_sent: "Рынок создан!",
     create_failed: "Не удалось создать рынок",
-    create_invalid: "Введите вопрос и длительность от 1 до 525600 минут."
+    create_invalid: "Введите вопрос и длительность от 1 до 525600 минут.",
+    google_signin: "Войти через Google",
+    google_signout: "Выйти",
+    google_signed_in_as: "Вы вошли как {name}",
+    google_note: "Вход через Google — только для идентификации: ставки, выплаты и создание рынков по-прежнему требуют кошелёк Adena.",
+    google_not_setup: "Вход через Google пока не настроен — владельцу сайта нужно добавить OAuth client ID Google.",
+    google_signin_failed: "Не удалось войти через Google.",
+    google_load_failed: "Не удалось загрузить вход через Google. Проверьте соединение и попробуйте снова.",
+    google_signed_in: "Вы вошли через Google.",
+    google_signed_out: "Вы вышли из Google.",
+    google_loading: "Загрузка входа через Google…",
+    nav_markets: "Рынки",
+    nav_create: "Создать рынок",
+    nav_how: "Как играть",
+    nav_faucet: "Фаусет",
+    nav_dorahacks: "DoraHacks",
+    receive: "Получить",
+    hero_bet: "Ставьте",
+    hero_and: "и",
+    hero_win: "Выигрывайте",
+    hero_on: "на Tavern Bets",
+    hero_sub: "мини-рынок предсказаний на Gno.land",
+    search_placeholder: "Поиск рынков…",
+    no_search_results: "Нет рынков, подходящих под запрос.",
+    account_title: "Аккаунт",
+    account_wallet: "Кошелёк Adena",
+    account_google: "Google",
+    account_not_connected: "Не подключён",
+    account_not_signed_in: "Вы не вошли",
+    account_social_warning: "Вы вошли через соцсеть — установите Adena и войдите с тем же аккаунтом, чтобы пользоваться всеми функциями кошелька.",
+    account_balance: "Баланс",
+    account_balance_unavailable: "Баланс недоступен",
+    notifications_title: "Уведомления",
+    notifications_empty: "Пока нет уведомлений.",
+    settings_title: "Настройки",
+    language_label: "Язык",
+    connect: "Подключить",
   },
   zh: {
     meta_description: "Tavern Bets：Gno.land Onyx 测试网迷你预测市场。创建是/否问题，下注 test-GNOT，获胜者按比例瓜分奖池。",
@@ -713,7 +1098,43 @@ var STRINGS = {
     create_sending: "正在创建市场——请在 Adena 中确认…",
     create_sent: "市场已创建！",
     create_failed: "创建市场失败",
-    create_invalid: "请输入问题和 1 至 525600 分钟的持续时间。"
+    create_invalid: "请输入问题和 1 至 525600 分钟的持续时间。",
+    google_signin: "使用 Google 登录",
+    google_signout: "退出登录",
+    google_signed_in_as: "已登录为 {name}",
+    google_note: "Google 登录仅用于身份识别——下注、领奖和创建市场仍需 Adena 钱包。",
+    google_not_setup: "Google 登录尚未设置——网站所有者需要添加 Google OAuth 客户端 ID。",
+    google_signin_failed: "Google 登录失败。",
+    google_load_failed: "无法加载 Google 登录。请检查网络连接后重试。",
+    google_signed_in: "已通过 Google 登录。",
+    google_signed_out: "已退出 Google 登录。",
+    google_loading: "正在加载 Google 登录…",
+    nav_markets: "市场",
+    nav_create: "创建市场",
+    nav_how: "玩法",
+    nav_faucet: "水龙头",
+    nav_dorahacks: "DoraHacks",
+    receive: "领取",
+    hero_bet: "下注",
+    hero_and: "并",
+    hero_win: "赢取",
+    hero_on: "Tavern Bets",
+    hero_sub: "Gno.land 迷你预测市场",
+    search_placeholder: "搜索市场…",
+    no_search_results: "没有符合搜索的市场。",
+    account_title: "账户",
+    account_wallet: "Adena 钱包",
+    account_google: "Google",
+    account_not_connected: "未连接",
+    account_not_signed_in: "未登录",
+    account_social_warning: "您正在使用社交登录——请安装 Adena 并使用同一账号登录，以使用完整的钱包功能。",
+    account_balance: "余额",
+    account_balance_unavailable: "余额不可用",
+    notifications_title: "通知",
+    notifications_empty: "暂无通知。",
+    settings_title: "设置",
+    language_label: "语言",
+    connect: "连接",
   }
 };
 
@@ -774,12 +1195,17 @@ function applyLang(lang) {
   for (var i = 0; i < nodes.length; i++) {
     nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
   }
+  var ph = document.querySelectorAll("[data-i18n-placeholder]");
+  for (var p = 0; p < ph.length; p++) {
+    ph[p].setAttribute("placeholder", t(ph[p].getAttribute("data-i18n-placeholder")));
+  }
   var btns = document.querySelectorAll(".lang-switch button");
   for (var j = 0; j < btns.length; j++) {
     btns[j].classList.toggle("active", btns[j].getAttribute("data-lang") === lang);
   }
   if (lastMarkets) renderMarkets(lastMarkets);
   updateStatusText();
+  updateGoogleUI();
 }
 
 function setLang(lang) {
@@ -948,8 +1374,15 @@ function renderMarkets(markets) {
     root.appendChild(empty);
     return;
   }
+  // Live search filter (by question text).
+  var shown = searchQuery ? markets.filter(function (m) { return (m.question || "").toLowerCase().indexOf(searchQuery) !== -1; }) : markets;
+  if (shown.length === 0) {
+    var nomatch = el("div", "card empty", t("no_search_results"));
+    root.appendChild(nomatch);
+    return;
+  }
   // Newest first (live Render lists oldest first).
-  var list = markets.slice().reverse();
+  var list = shown.slice().reverse();
   list.forEach(function (m) {
     var card = el("div", "card");
     card.appendChild(el("div", "qid", "#" + m.id + t("created_by") + shortAddr(m.creator)));
@@ -1098,6 +1531,219 @@ function tick() {
   }
 }
 
+
+/* ---- GnoSwap-style nav: popups, search, account chip, balance ---- */
+var searchQuery = "";
+var walletBalance = null;      // {gnot: number} once fetched, else null
+var walletBalanceAddr = null;  // address the cached balance belongs to
+var walletBalanceLoading = false;
+
+function closeAllPopups() {
+  var ids = ["account-menu", "bell-panel", "gear-menu"];
+  for (var i = 0; i < ids.length; i++) {
+    var p = document.getElementById(ids[i]);
+    if (p) p.classList.remove("open");
+  }
+  var btns = ["account-chip", "bell-btn", "gear-btn"];
+  for (var j = 0; j < btns.length; j++) {
+    var b = document.getElementById(btns[j]);
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
+}
+
+function togglePopup(panelId, btnId) {
+  var panel = document.getElementById(panelId);
+  var btn = document.getElementById(btnId);
+  if (!panel || !btn) return;
+  var willOpen = !panel.classList.contains("open");
+  closeAllPopups();
+  closeMobileMenu();
+  if (willOpen) {
+    panel.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    if (panelId === "account-menu") onAccountMenuOpened();
+  }
+}
+
+function openAccountMenu() {
+  var panel = document.getElementById("account-menu");
+  var btn = document.getElementById("account-chip");
+  if (!panel) return;
+  if (panel.classList.contains("open")) { onAccountMenuOpened(); return; }
+  closeAllPopups();
+  closeMobileMenu();
+  panel.classList.add("open");
+  if (btn) btn.setAttribute("aria-expanded", "true");
+  onAccountMenuOpened();
+}
+
+function onAccountMenuOpened() {
+  // Fetch the test-GNOT balance for the connected address (best effort).
+  if (walletAddress) fetchWalletBalance();
+  // Render the GIS button into the now-visible container if needed.
+  if (googleClientIdSet() && !gisReady && typeof google !== "undefined" && google.accounts && google.accounts.id) {
+    try { initGis(); } catch (e) {}
+  }
+}
+
+function closeMobileMenu() {
+  var m = document.getElementById("mobile-menu");
+  if (m) m.classList.remove("open");
+  var b = document.getElementById("menu-toggle");
+  if (b) b.setAttribute("aria-expanded", "false");
+}
+
+function toggleMobileMenu() {
+  var m = document.getElementById("mobile-menu");
+  if (!m) return;
+  var willOpen = !m.classList.contains("open");
+  closeAllPopups();
+  if (willOpen) {
+    m.classList.add("open");
+    var b = document.getElementById("menu-toggle");
+    if (b) b.setAttribute("aria-expanded", "true");
+  } else {
+    closeMobileMenu();
+  }
+}
+
+function toggleSearchBar() {
+  var bar = document.getElementById("search-bar");
+  if (!bar) return;
+  var willOpen = !bar.classList.contains("open");
+  bar.classList.toggle("open", willOpen);
+  var b = document.getElementById("search-toggle");
+  if (b) b.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  if (willOpen) {
+    var inp = document.getElementById("search-input");
+    if (inp) inp.focus();
+  }
+}
+
+function closeSearchBar() {
+  var bar = document.getElementById("search-bar");
+  if (bar) bar.classList.remove("open");
+  var b = document.getElementById("search-toggle");
+  if (b) b.setAttribute("aria-expanded", "false");
+}
+
+function setSearchQuery(q) {
+  searchQuery = (q || "").trim().toLowerCase();
+  var a = document.getElementById("search-input");
+  var b = document.getElementById("search-input-mobile");
+  if (a && a.value !== q) a.value = q;
+  if (b && b.value !== q) b.value = q;
+  if (lastMarkets) renderMarkets(lastMarkets);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+var WALLET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>';
+var G_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>';
+
+function updateAccountChip() {
+  var icon = document.getElementById("chip-icon");
+  var label = document.getElementById("chip-label");
+  if (!icon || !label) return;
+  if (walletAddress) {
+    icon.innerHTML = '<span class="chip-wallet-ic">' + WALLET_SVG + '</span>';
+    label.textContent = shortAddr(walletAddress);
+  } else if (googleUser) {
+    var name = ((googleUser.name || googleUser.email || "").split(" ")[0]) || googleUser.email || "";
+    if (googleUser.picture && googleUser.picture.indexOf("https://") === 0) {
+      icon.innerHTML = '<img class="chip-avatar" src="' + escapeHtml(googleUser.picture) + '" alt="">';
+    } else {
+      icon.innerHTML = '<span class="chip-g">' + G_SVG + '</span>';
+    }
+    label.textContent = name;
+  } else {
+    icon.innerHTML = '<span class="chip-wallet-ic">' + WALLET_SVG + '</span>';
+    label.textContent = t("connect");
+  }
+}
+
+function updateAccountMenuState() {
+  updateAccountChip();
+  var warn = document.getElementById("social-warning");
+  if (warn) warn.style.display = (googleUser && !walletAddress) ? "" : "none";
+  var brow = document.getElementById("balance-row");
+  if (brow) brow.style.display = walletAddress ? "" : "none";
+  updateBalanceUI();
+  // Fetch the balance as soon as a wallet is connected (cached + guarded
+  // inside fetchWalletBalance, so this never spams the RPC).
+  if (walletAddress) fetchWalletBalance();
+}
+
+function parseUgnotBalance(text) {
+  var v = null;
+  try {
+    var j = JSON.parse(text);
+    if (typeof j === "string") { text = j; }
+    else if (Array.isArray(j)) {
+      for (var i = 0; i < j.length; i++) {
+        if (j[i] && j[i].denom === "ugnot") { v = parseInt(j[i].amount, 10); break; }
+      }
+    } else if (j && j.denom === "ugnot") { v = parseInt(j.amount, 10); }
+  } catch (e) { /* not JSON — fall through to the regex */ }
+  if (v === null || !isFinite(v)) {
+    var m = /(\d+)\s*ugnot/.exec(text || "");
+    if (m) v = parseInt(m[1], 10);
+  }
+  return (v === null || !isFinite(v)) ? null : v;
+}
+
+function updateBalanceUI() {
+  var elx = document.getElementById("account-balance");
+  if (!elx) return;
+  if (!walletAddress) { elx.textContent = ""; return; }
+  if (walletBalanceLoading) { elx.textContent = "…"; return; }
+  if (walletBalanceAddr === walletAddress && walletBalance) {
+    elx.textContent = fmtGnot(walletBalance.gnot);
+  } else if (walletBalanceAddr === walletAddress) {
+    elx.textContent = t("account_balance_unavailable");
+  } else {
+    elx.textContent = "";
+  }
+}
+
+function fetchWalletBalance() {
+  if (!walletAddress) return;
+  var addr = walletAddress;
+  if (walletBalanceAddr === addr && walletBalance !== null) { updateBalanceUI(); return; }
+  if (walletBalanceLoading) return;
+  walletBalanceLoading = true;
+  updateBalanceUI();
+  fetch(RPC_URL + '/abci_query?path=%22bank%2Fbalances%2F' + encodeURIComponent(addr) + '%22')
+    .then(function (resp) {
+      if (!resp.ok) throw new Error("RPC HTTP " + resp.status);
+      return resp.json();
+    })
+    .then(function (json) {
+      var data = json && json.result && json.result.response && json.result.response.ResponseBase && json.result.response.ResponseBase.Data;
+      if (!data) throw new Error("empty");
+      var bin = atob(data);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var text = new TextDecoder("utf-8").decode(bytes);
+      var ugnot = parseUgnotBalance(text);
+      if (ugnot === null) throw new Error("no ugnot");
+      walletBalance = { gnot: ugnot / 1000000 };
+      walletBalanceAddr = addr;
+    })
+    .catch(function () {
+      walletBalance = null;
+      walletBalanceAddr = addr;
+    })
+    .then(function () {
+      walletBalanceLoading = false;
+      updateBalanceUI();
+    });
+}
+
 try {
   var savedLang = localStorage.getItem("tavernbets-lang");
   if (savedLang && STRINGS[savedLang]) curLang = savedLang;
@@ -1117,8 +1763,23 @@ for (var k = 0; k < langBtns.length; k++) {
 }
 document.getElementById("wallet-connect-btn").addEventListener("click", connectWallet);
 document.getElementById("wallet-disconnect-btn").addEventListener("click", function () { disconnectWallet(); });
+document.getElementById("google-signin-btn").addEventListener("click", setupGoogleButton);
+document.getElementById("google-signout-btn").addEventListener("click", signOutGoogle);
+document.getElementById("nav-create").addEventListener("click", onCreateClick);
+document.getElementById("nav-create-mobile").addEventListener("click", function (ev) { if (ev) ev.stopPropagation(); closeMobileMenu(); onCreateClick(); });
+document.getElementById("account-chip").addEventListener("click", function (ev) { ev.stopPropagation(); togglePopup("account-menu", "account-chip"); });
+document.getElementById("bell-btn").addEventListener("click", function (ev) { ev.stopPropagation(); togglePopup("bell-panel", "bell-btn"); });
+document.getElementById("gear-btn").addEventListener("click", function (ev) { ev.stopPropagation(); togglePopup("gear-menu", "gear-btn"); });
+document.getElementById("menu-toggle").addEventListener("click", function (ev) { ev.stopPropagation(); toggleMobileMenu(); });
+document.getElementById("search-toggle").addEventListener("click", function (ev) { ev.stopPropagation(); toggleSearchBar(); });
+document.getElementById("search-input").addEventListener("input", function () { setSearchQuery(this.value); });
+document.getElementById("search-input-mobile").addEventListener("input", function () { setSearchQuery(this.value); });
+document.querySelectorAll("#mobile-menu a[href^=\"#\"]").forEach(function (a) { a.addEventListener("click", closeMobileMenu); });
+document.addEventListener("click", function (ev) { if (!ev.target.closest || !ev.target.closest(".pop-wrap")) closeAllPopups(); });
+document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { closeAllPopups(); closeMobileMenu(); closeSearchBar(); } });
 updateWalletUI();
 restoreWallet();
+initGoogleSignIn();
 setInterval(tick, 1000);
 setInterval(refresh, 60000);
 refresh();
