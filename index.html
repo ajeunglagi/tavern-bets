@@ -30,6 +30,12 @@
   header { padding: 8px 0 4px; }
   h1 { font-size: 2rem; margin: 0; letter-spacing: -0.5px; }
   h1 .tavern { color: var(--amber); }
+  .lang-switch { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 4px; }
+  .lang-switch button {
+    background: none; border: 1px solid var(--card-border); color: var(--muted);
+    border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+  }
+  .lang-switch button.active { color: var(--amber); border-color: var(--amber); }
   .tagline { color: var(--muted); margin: 4px 0 12px; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .badge {
@@ -112,41 +118,46 @@
 <body>
 <div class="wrap">
   <header>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="active">EN</button>
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="zh">中文</button>
+    </div>
     <h1><span class="tavern">Tavern</span> Bets</h1>
-    <p class="tagline">Mini prediction market on Gno.land — create yes/no questions, bet test-GNOT, winners split the pool pro-rata.</p>
+    <p class="tagline" data-i18n="tagline">Mini prediction market on Gno.land — create yes/no questions, bet test-GNOT, winners split the pool pro-rata.</p>
     <div class="badges">
       <span class="badge live">● Onyx testnet</span>
-      <span class="badge testnet">Test-GNOT only — not real money</span>
+      <span class="badge testnet" data-i18n="badge_testnet">Test-GNOT only — not real money</span>
       <span class="badge">Gnome Tavern Hackathon</span>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="create-btn" href="#" target="_blank" rel="noopener">+ Create a new market</a>
-      <a class="btn" id="realm-btn" href="#" target="_blank" rel="noopener">View on gnoweb</a>
-      <a class="btn" href="https://faucet.gno.land" target="_blank" rel="noopener">Faucet test-GNOT</a>
+      <a class="btn primary" id="create-btn" href="#" target="_blank" rel="noopener" data-i18n="create_market">+ Create a new market</a>
+      <a class="btn" id="realm-btn" href="#" target="_blank" rel="noopener" data-i18n="view_gnoweb">View on gnoweb</a>
+      <a class="btn" id="faucet-btn" href="https://faucet.gno.land" target="_blank" rel="noopener" data-i18n="faucet">Faucet test-GNOT</a>
     </div>
   </header>
 
-  <div id="statusbar"><span class="dot"></span><span id="status-text">Loading markets from the chain…</span><button id="refresh-btn" type="button">Refresh</button></div>
+  <div id="statusbar"><span class="dot"></span><span id="status-text">Loading markets from the chain…</span><button id="refresh-btn" type="button" data-i18n="refresh">Refresh</button></div>
   <div id="snapshot-banner"></div>
 
   <main id="markets"></main>
 
   <section class="how">
-    <h2>How to play</h2>
+    <h2 data-i18n="how_to_play">How to play</h2>
     <ol>
-      <li><strong>Create a market</strong> — write a yes/no question, set its duration (in minutes).</li>
-      <li><strong>Place a bet</strong> — click YES or NO, then complete the transaction on gnoweb (needs an Adena wallet or gnokey + test-GNOT from the faucet).</li>
-      <li><strong>Resolve &amp; claim</strong> — after the deadline passes, the market creator decides the outcome. Winners claim their share; if there is no winner at all, bets are refunded in full.</li>
+      <li data-i18n="how_1">Create a market — write a yes/no question, set its duration (in minutes).</li>
+      <li data-i18n="how_2">Place a bet — click YES or NO, then complete the transaction on gnoweb (needs an Adena wallet or gnokey + test-GNOT from the faucet).</li>
+      <li data-i18n="how_3">Resolve &amp; claim — after the deadline passes, the market creator decides the outcome. Winners claim their share; if there is no winner at all, bets are refunded in full.</li>
     </ol>
-    <p style="color:var(--muted);font-size:.9rem">1 GNOT = 1,000,000 ugnot. All bets use test-GNOT on the Onyx testnet — no real money here.</p>
+    <p style="color:var(--muted);font-size:.9rem" data-i18n="gnot_note">1 GNOT = 1,000,000 ugnot. All bets use test-GNOT on the Onyx testnet — no real money here.</p>
   </section>
 
   <footer>
-    <a id="foot-realm" href="#" target="_blank" rel="noopener">Live realm (gnoweb)</a>
-    <a id="foot-source" href="#" target="_blank" rel="noopener">Source code</a>
-    <a id="foot-help" href="#" target="_blank" rel="noopener">Functions &amp; gnokey commands</a>
+    <a id="foot-realm" href="#" target="_blank" rel="noopener" data-i18n="foot_realm">Live realm (gnoweb)</a>
+    <a id="foot-source" href="#" target="_blank" rel="noopener" data-i18n="foot_source">Source code</a>
+    <a id="foot-help" href="#" target="_blank" rel="noopener" data-i18n="foot_help">Functions &amp; gnokey commands</a>
     <a href="https://dorahacks.io/hackathon/gnome-tavern" target="_blank" rel="noopener">DoraHacks — Gnome Tavern</a>
-    <p>Tavern Bets — solo entry by ajeunglagi for the Gnome Tavern Hackathon. Market data comes straight from the Onyx testnet.</p>
+    <p data-i18n="footer_text">Tavern Bets — solo entry by ajeunglagi for the Gnome Tavern Hackathon. Market data comes straight from the Onyx testnet.</p>
   </footer>
 </div>
 
@@ -156,11 +167,225 @@
  * Live data: Onyx RPC abci_query vm/qrender (CORS: Access-Control-Allow-Origin: *).
  * Fallback: embedded snapshot (real on-chain state, timestamped) shown ONLY
  * when the live fetch fails, with a visible banner. Never fake live data.
+ * Languages: EN / RU / ZH via STRINGS below; add a language by adding one
+ * key per language with the same string ids. Market questions are user
+ * content from the chain and are NEVER translated.
  */
 var PKG_PATH = "gno.land/r/g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595/tavernbets";
 var REALM_URL = "https://onyx.testnets.gno.land/r/g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595/tavernbets";
 var RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
 var HELP_URL = REALM_URL + "$help";
+
+var STRINGS = {
+  en: {
+    meta_description: "Tavern Bets: mini prediction market on the Gno.land Onyx testnet. Create yes/no questions, bet test-GNOT, winners split the pool pro-rata.",
+    tagline: "Mini prediction market on Gno.land — create yes/no questions, bet test-GNOT, winners split the pool pro-rata.",
+    badge_testnet: "Test-GNOT only — not real money",
+    create_market: "+ Create a new market",
+    view_gnoweb: "View on gnoweb",
+    faucet: "Faucet test-GNOT",
+    loading: "Loading markets from the chain…",
+    refresh: "Refresh",
+    how_to_play: "How to play",
+    how_1: "Create a market — write a yes/no question, set its duration (in minutes).",
+    how_2: "Place a bet — click YES or NO, then complete the transaction on gnoweb (needs an Adena wallet or gnokey + test-GNOT from the faucet).",
+    how_3: "Resolve & claim — after the deadline passes, the market creator decides the outcome. Winners claim their share; if there is no winner at all, bets are refunded in full.",
+    gnot_note: "1 GNOT = 1,000,000 ugnot. All bets use test-GNOT on the Onyx testnet — no real money here.",
+    foot_realm: "Live realm (gnoweb)",
+    foot_source: "Source code",
+    foot_help: "Functions & gnokey commands",
+    footer_text: "Tavern Bets — solo entry by ajeunglagi for the Gnome Tavern Hackathon. Market data comes straight from the Onyx testnet.",
+    deadline_passed: "Deadline passed — waiting for resolve",
+    closes_in: "Closes in ",
+    units: ["d", "h", "m", "s"],
+    no_markets: "No markets yet. Create the first one from the button above — you'll need test-GNOT from the faucet.",
+    created_by: " · created by ",
+    resolved_yes: "Resolved — YES won",
+    resolved_no: "Resolved — NO won",
+    resolved: "Resolved",
+    open: "Open",
+    no_winners: "No winners — the losing side can get a full refund of their stake.",
+    yes: "YES",
+    no: "NO",
+    bet: [" bet", " bets"],
+    deadline_label: "Deadline: ",
+    resolved_suffix: " · resolved",
+    bet_note_open: "These buttons open gnoweb with the market and your choice pre-filled — complete the bet there (Adena wallet / gnokey, 1 GNOT as an example, change it if you like).",
+    bet_terminal: "Or bet from the terminal (gnokey)",
+    cmd_yes: "# YES (1 GNOT, example — change the amount if you like):",
+    cmd_no: "# NO (1 GNOT):",
+    claim: "Claim winnings",
+    refund: "Refund bet",
+    claim_note: "Claim/refund opens on gnoweb (the form is pre-filled with the market). Claim is for winners only; refund only when there is no winner.",
+    banner: "Live feed unreachable ({reason}) — showing a real snapshot from the chain as of {time} UTC. The latest data is on gnoweb.",
+    snapshot_status: "Snapshot {time} UTC · {n} markets",
+    timeout: "15-second timeout",
+    live_status: "LIVE from chain · updated {time} · {n} markets",
+    fetch_failed: "fetch failed"
+  },
+  ru: {
+    meta_description: "Tavern Bets: мини-рынок предсказаний в тестовой сети Gno.land Onyx. Создавайте вопросы «да/нет», ставьте test-GNOT, победители делят пул поровну.",
+    tagline: "Мини-рынок предсказаний на Gno.land — создавайте вопросы «да/нет», ставьте test-GNOT, победители делят пул поровну.",
+    badge_testnet: "Только test-GNOT — не настоящие деньги",
+    create_market: "+ Создать новый рынок",
+    view_gnoweb: "Открыть в gnoweb",
+    faucet: "Фаусет test-GNOT",
+    loading: "Загрузка рынков из чейна…",
+    refresh: "Обновить",
+    how_to_play: "Как играть",
+    how_1: "Создайте рынок — напишите вопрос «да/нет» и задайте длительность (в минутах).",
+    how_2: "Сделайте ставку — нажмите ДА или НЕТ, затем подтвердите транзакцию в gnoweb (нужен кошелёк Adena или gnokey + test-GNOT из фаусета).",
+    how_3: "Завершение и выплата — после дедлайна создатель рынка определяет исход. Победители забирают свою долю; если победителей нет вообще, ставки возвращаются полностью.",
+    gnot_note: "1 GNOT = 1 000 000 ugnot. Все ставки — в test-GNOT в тестовой сети Onyx, настоящих денег здесь нет.",
+    foot_realm: "Лайв-реалм (gnoweb)",
+    foot_source: "Исходный код",
+    foot_help: "Функции и команды gnokey",
+    footer_text: "Tavern Bets — сольная работа ajeunglagi для хакатона Gnome Tavern. Данные рынков берутся напрямую из тестовой сети Onyx.",
+    deadline_passed: "Дедлайн прошёл — ждём завершения",
+    closes_in: "Закрывается через ",
+    units: ["д", "ч", "мин", "с"],
+    no_markets: "Рынков пока нет. Создайте первый кнопкой выше — понадобится test-GNOT из фаусета.",
+    created_by: " · создан: ",
+    resolved_yes: "Завершён — победило ДА",
+    resolved_no: "Завершён — победило НЕТ",
+    resolved: "Завершён",
+    open: "Открыт",
+    no_winners: "Победителей нет — проигравшая сторона может вернуть ставку полностью.",
+    yes: "ДА",
+    no: "НЕТ",
+    bet: [" ставка", " ставки", " ставок"],
+    deadline_label: "Дедлайн: ",
+    resolved_suffix: " · завершён",
+    bet_note_open: "Эти кнопки откроют gnoweb с уже выбранными рынком и исходом — завершите ставку там (кошелёк Adena / gnokey, 1 GNOT как пример, сумму можно изменить).",
+    bet_terminal: "Или ставка из терминала (gnokey)",
+    cmd_yes: "# ДА (1 GNOT, пример — измените сумму, если хотите):",
+    cmd_no: "# НЕТ (1 GNOT):",
+    claim: "Забрать выигрыш",
+    refund: "Вернуть ставку",
+    claim_note: "Выплата/возврат открываются в gnoweb (форма уже заполнена данными рынка). Выплата — только победителям; возврат — только если победителей нет.",
+    banner: "Живая лента недоступна ({reason}) — показан реальный снимок состояния чейна на {time} UTC. Актуальные данные — в gnoweb.",
+    snapshot_status: "Снимок {time} UTC · рынков: {n}",
+    timeout: "таймаут 15 секунд",
+    live_status: "LIVE из чейна · обновлено {time} · рынков: {n}",
+    fetch_failed: "ошибка загрузки"
+  },
+  zh: {
+    meta_description: "Tavern Bets：Gno.land Onyx 测试网迷你预测市场。创建是/否问题，下注 test-GNOT，获胜者按比例瓜分奖池。",
+    tagline: "Gno.land 迷你预测市场——创建是/否问题，下注 test-GNOT，获胜者按比例瓜分奖池。",
+    badge_testnet: "仅限 test-GNOT——不是真钱",
+    create_market: "+ 创建新市场",
+    view_gnoweb: "在 gnoweb 查看",
+    faucet: "领取 test-GNOT",
+    loading: "正在从链上加载市场…",
+    refresh: "刷新",
+    how_to_play: "玩法",
+    how_1: "创建市场——写一个是/否问题，并设置持续时间（分钟）。",
+    how_2: "下注——点击“是”或“否”，然后在 gnoweb 上完成交易（需要 Adena 钱包或 gnokey，以及从水龙头领取的 test-GNOT）。",
+    how_3: "结算与领奖——截止后由市场创建者判定结果。获胜者领取自己的份额；如果没有任何获胜者，注金将全额退还。",
+    gnot_note: "1 GNOT = 1,000,000 ugnot。所有投注均使用 Onyx 测试网的 test-GNOT，这里没有真钱。",
+    foot_realm: "实时 realm（gnoweb）",
+    foot_source: "源代码",
+    foot_help: "函数与 gnokey 命令",
+    footer_text: "Tavern Bets——ajeunglagi 参加 Gnome Tavern 黑客松的个人作品。市场数据直接来自 Onyx 测试网。",
+    deadline_passed: "已截止——等待结算",
+    closes_in: "将于 ",
+    units: ["天", "小时", "分", "秒"],
+    no_markets: "还没有市场。请点击上方按钮创建第一个市场——需要先从水龙头领取 test-GNOT。",
+    created_by: " · 创建者：",
+    resolved_yes: "已结算——“是”获胜",
+    resolved_no: "已结算——“否”获胜",
+    resolved: "已结算",
+    open: "进行中",
+    no_winners: "无人获胜——输家可以全额退回注金。",
+    yes: "是",
+    no: "否",
+    bet: [" 注"],
+    deadline_label: "截止：",
+    resolved_suffix: " · 已结算",
+    bet_note_open: "这些按钮会在 gnoweb 打开已预填市场和选项的页面——请在那里完成下注（Adena 钱包 / gnokey，1 GNOT 仅为示例，可自行修改）。",
+    bet_terminal: "或通过终端下注（gnokey）",
+    cmd_yes: "# 是（1 GNOT，仅为示例——可自行修改金额）：",
+    cmd_no: "# 否（1 GNOT）：",
+    claim: "领取奖金",
+    refund: "退回注金",
+    claim_note: "领奖/退款将在 gnoweb 打开（表单已预填市场信息）。仅获胜者可领奖；仅在无人获胜时可退款。",
+    banner: "实时数据无法获取（{reason}）——显示截至 {time} UTC 的真实链上快照。最新数据请查看 gnoweb。",
+    snapshot_status: "快照 {time} UTC · 共 {n} 个市场",
+    timeout: "15 秒超时",
+    live_status: "链上实时 · 更新于 {time} · 共 {n} 个市场",
+    fetch_failed: "加载失败"
+  }
+};
+
+/* Language state. Default English; the visitor's choice persists in
+ * localStorage under "tavernbets-lang". Add a language by adding one
+ * entry to STRINGS with the same string ids. */
+var curLang = "en";
+var lastMarkets = null;      // last markets array passed to renderMarkets
+var lastStatusMode = null;   // "live" | "snapshot" | null
+var lastStatusTime = "";
+var lastStatusCount = 0;
+var lastReason = "";
+
+function t(key) {
+  var s = STRINGS[curLang] && STRINGS[curLang][key];
+  if (s === undefined) s = STRINGS.en[key];
+  return s;
+}
+
+function fmt(str, vars) {
+  return str.replace(/\{(\w+)\}/g, function (m, k) {
+    return vars[k] !== undefined ? vars[k] : m;
+  });
+}
+
+/* Bet-count word. EN: 1 singular, else plural. RU: declension
+ * (1 ставка, 2–4 ставки, 5+ ставок, with 11–14 → ставок).
+ * ZH: one form for any count. */
+function betWord(n) {
+  var forms = t("bet");
+  if (curLang === "ru") {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return forms[0];
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return forms[1];
+    return forms[2];
+  }
+  if (curLang === "en") return n === 1 ? forms[0] : forms[1];
+  return forms[0];
+}
+
+function updateStatusText() {
+  if (lastStatusMode === "live") {
+    setStatus("live", fmt(t("live_status"), { time: lastStatusTime, n: lastStatusCount }));
+  } else if (lastStatusMode === "snapshot") {
+    setStatus("snapshot", fmt(t("snapshot_status"), { time: lastStatusTime, n: lastStatusCount }));
+  } else {
+    setStatus("live", t("loading"));
+  }
+}
+
+function applyLang(lang) {
+  if (!STRINGS[lang]) lang = "en";
+  curLang = lang;
+  document.documentElement.lang = lang;
+  var md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute("content", t("meta_description"));
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for (var i = 0; i < nodes.length; i++) {
+    nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+  }
+  var btns = document.querySelectorAll(".lang-switch button");
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.toggle("active", btns[j].getAttribute("data-lang") === lang);
+  }
+  if (lastMarkets) renderMarkets(lastMarkets);
+  updateStatusText();
+}
+
+function setLang(lang) {
+  try { localStorage.setItem("tavernbets-lang", lang); } catch (e) {}
+  applyLang(lang);
+}
 
 /* Snapshot of real on-chain state, taken at build time. Shown ONLY if the
  * live RPC fetch fails. Regenerate it (do not hand-edit market values). */
@@ -282,17 +507,18 @@ function countdownText(market) {
   if (market.resolved) return null;
   if (market.deadline === null) return market.deadlineLabel || "";
   var diff = market.deadline - Date.now();
-  if (diff <= 0) return "Deadline passed — waiting for resolve";
+  if (diff <= 0) return t("deadline_passed");
   var s = Math.floor(diff / 1000);
   var d = Math.floor(s / 86400); s -= d * 86400;
   var h = Math.floor(s / 3600); s -= h * 3600;
   var min = Math.floor(s / 60); var sec = s - min * 60;
+  var U = t("units");
   var parts = [];
-  if (d > 0) parts.push(d + "d");
-  if (h > 0 || d > 0) parts.push(h + "h");
-  if (min > 0 || h > 0 || d > 0) parts.push(min + "m");
-  if (h === 0 && d === 0) parts.push(sec + "s");
-  return "Closes in " + parts.join(" ");
+  if (d > 0) parts.push(d + U[0]);
+  if (h > 0 || d > 0) parts.push(h + U[1]);
+  if (min > 0 || h > 0 || d > 0) parts.push(min + U[2]);
+  if (h === 0 && d === 0) parts.push(sec + U[3]);
+  return t("closes_in") + parts.join(" ");
 }
 
 function el(tag, cls, text) {
@@ -308,11 +534,17 @@ function gnokeyBetCmd(market, yes) {
     ' -send 1000000ugnot -gas-fee 10000ugnot -gas-wanted 4000000 -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <YOUR_ADDRESS>';
 }
 
+/* Old test markets, hidden from display at the owner's request, still on-chain. */
+var HIDDEN_IDS = [1, 2];
+
 function renderMarkets(markets) {
+  // Hide the old test markets before rendering and before counting.
+  markets = (markets || []).filter(function (m) { return HIDDEN_IDS.indexOf(m.id) === -1; });
+  lastMarkets = markets;
   var root = document.getElementById("markets");
   root.textContent = "";
   if (!markets || markets.length === 0) {
-    var empty = el("div", "card empty", "No markets yet. Create the first one from the button above — you'll need test-GNOT from the faucet.");
+    var empty = el("div", "card empty", t("no_markets"));
     root.appendChild(empty);
     return;
   }
@@ -320,27 +552,27 @@ function renderMarkets(markets) {
   var list = markets.slice().reverse();
   list.forEach(function (m) {
     var card = el("div", "card");
-    card.appendChild(el("div", "qid", "#" + m.id + " · created by " + shortAddr(m.creator)));
+    card.appendChild(el("div", "qid", "#" + m.id + t("created_by") + shortAddr(m.creator)));
     card.appendChild(el("h2", null, m.question));
     var badge = el("span", "status-badge " + (m.resolved ? "resolved" : "open"));
     if (m.resolved) {
-      badge.textContent = m.outcome === "YES" ? "Resolved — YES won" : m.outcome === "NO" ? "Resolved — NO won" : "Resolved";
+      badge.textContent = m.outcome === "YES" ? t("resolved_yes") : m.outcome === "NO" ? t("resolved_no") : t("resolved");
     } else {
-      badge.textContent = "Open";
+      badge.textContent = t("open");
     }
     card.appendChild(badge);
     if (m.resolved && m.noWinners) {
-      card.appendChild(el("div", "bet-note", "No winners — the losing side can get a full refund of their stake."));
+      card.appendChild(el("div", "bet-note", t("no_winners")));
     }
     var pools = el("div", "pools");
     var py = el("div", "pool yes");
-    py.appendChild(el("div", "label", "YES"));
+    py.appendChild(el("div", "label", t("yes")));
     py.appendChild(el("div", "amount", fmtGnot(m.yesPool)));
-    py.appendChild(el("div", "bets", m.yesBets + (m.yesBets === 1 ? " bet" : " bets")));
+    py.appendChild(el("div", "bets", m.yesBets + betWord(m.yesBets)));
     var pn = el("div", "pool no");
-    pn.appendChild(el("div", "label", "NO"));
+    pn.appendChild(el("div", "label", t("no")));
     pn.appendChild(el("div", "amount", fmtGnot(m.noPool)));
-    pn.appendChild(el("div", "bets", m.noBets + (m.noBets === 1 ? " bet" : " bets")));
+    pn.appendChild(el("div", "bets", m.noBets + betWord(m.noBets)));
     pools.appendChild(py); pools.appendChild(pn);
     card.appendChild(pools);
     var total = m.yesPool + m.noPool;
@@ -353,43 +585,43 @@ function renderMarkets(markets) {
     cd.setAttribute("data-deadline", m.deadline === null ? "" : String(m.deadline));
     cd.setAttribute("data-resolved", m.resolved ? "1" : "0");
     var cdText = countdownText(m);
-    cd.textContent = cdText !== null ? cdText : (m.deadlineLabel ? "Deadline: " + m.deadlineLabel : "");
+    cd.textContent = cdText !== null ? cdText : (m.deadlineLabel ? t("deadline_label") + m.deadlineLabel : "");
     card.appendChild(cd);
-    var meta = el("div", "meta", "Deadline: " + (m.deadlineLabel || "-") + (m.resolved ? " · resolved" : ""));
+    var meta = el("div", "meta", t("deadline_label") + (m.deadlineLabel || "-") + (m.resolved ? t("resolved_suffix") : ""));
     card.appendChild(meta);
 
     var row = el("div", "bet-row");
     if (!m.resolved) {
-      var bYes = el("a", "btn yes", "YES");
+      var bYes = el("a", "btn yes", t("yes"));
       bYes.href = HELP_URL + "&func=Bet&marketID=" + m.id + "&yes=true";
       bYes.target = "_blank"; bYes.rel = "noopener";
-      var bNo = el("a", "btn no", "NO");
+      var bNo = el("a", "btn no", t("no"));
       bNo.href = HELP_URL + "&func=Bet&marketID=" + m.id + "&yes=false";
       bNo.target = "_blank"; bNo.rel = "noopener";
       row.appendChild(bYes); row.appendChild(bNo);
       card.appendChild(row);
-      card.appendChild(el("div", "bet-note", "These buttons open gnoweb with the market and your choice pre-filled — complete the bet there (Adena wallet / gnokey, 1 GNOT as an example, change it if you like)."));
+      card.appendChild(el("div", "bet-note", t("bet_note_open")));
       var det = document.createElement("details");
-      var sum = el("summary", null, "Or bet from the terminal (gnokey)");
+      var sum = el("summary", null, t("bet_terminal"));
       det.appendChild(sum);
       var pre = el("pre", null,
-        "# YES (1 GNOT, example — change the amount if you like):\n" + gnokeyBetCmd(m, true) +
-        "\n\n# NO (1 GNOT):\n" + gnokeyBetCmd(m, false));
+        t("cmd_yes") + "\n" + gnokeyBetCmd(m, true) +
+        "\n\n" + t("cmd_no") + "\n" + gnokeyBetCmd(m, false));
       det.appendChild(pre);
       card.appendChild(det);
     } else {
-      var bClaim = el("a", "btn claim", "Claim winnings");
+      var bClaim = el("a", "btn claim", t("claim"));
       bClaim.href = HELP_URL + "&func=Claim&marketID=" + m.id;
       bClaim.target = "_blank"; bClaim.rel = "noopener";
       row.appendChild(bClaim);
       if (m.noWinners) {
-        var bRefund = el("a", "btn ghost", "Refund bet");
+        var bRefund = el("a", "btn ghost", t("refund"));
         bRefund.href = HELP_URL + "&func=Refund&marketID=" + m.id;
         bRefund.target = "_blank"; bRefund.rel = "noopener";
         row.appendChild(bRefund);
       }
       card.appendChild(row);
-      card.appendChild(el("div", "bet-note", "Claim/refund opens on gnoweb (the form is pre-filled with the market). Claim is for winners only; refund only when there is no winner."));
+      card.appendChild(el("div", "bet-note", t("claim_note")));
     }
     root.appendChild(card);
   });
@@ -402,31 +634,37 @@ function setStatus(mode, text) {
 }
 
 function showSnapshot(reason) {
+  lastStatusMode = "snapshot";
+  lastStatusTime = SNAPSHOT.generatedAtWIB;
+  lastReason = reason;
   var banner = document.getElementById("snapshot-banner");
-  banner.textContent = "Live feed unreachable (" + reason + ") — showing a real snapshot from the chain as of " +
-    SNAPSHOT.generatedAtWIB + " UTC. The latest data is on gnoweb.";
+  banner.textContent = fmt(t("banner"), { reason: reason, time: SNAPSHOT.generatedAtWIB });
   banner.classList.add("show");
   renderMarkets(SNAPSHOT.markets);
-  setStatus("snapshot", "Snapshot " + SNAPSHOT.generatedAtWIB + " UTC · " + SNAPSHOT.markets.length + " markets");
+  lastStatusCount = lastMarkets.length;
+  setStatus("snapshot", fmt(t("snapshot_status"), { time: SNAPSHOT.generatedAtWIB, n: lastStatusCount }));
 }
 
 function refresh() {
-  setStatus("live", "Loading markets from the chain…");
+  setStatus("live", t("loading"));
   document.getElementById("snapshot-banner").classList.remove("show");
   var done = false;
   var timer = setTimeout(function () {
-    if (!done) { done = true; showSnapshot("15-second timeout"); }
+    if (!done) { done = true; showSnapshot(t("timeout")); }
   }, 15000);
   loadLive().then(function (markets) {
     if (done) return;
     done = true; clearTimeout(timer);
     renderMarkets(markets);
     var now = new Date();
-    setStatus("live", "LIVE from chain · updated " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " · " + markets.length + " markets");
+    lastStatusMode = "live";
+    lastStatusTime = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    lastStatusCount = lastMarkets.length;
+    setStatus("live", fmt(t("live_status"), { time: lastStatusTime, n: lastStatusCount }));
   }).catch(function (err) {
     if (done) return;
     done = true; clearTimeout(timer);
-    showSnapshot(err && err.message ? err.message : "fetch failed");
+    showSnapshot(err && err.message ? err.message : t("fetch_failed"));
   });
 }
 
@@ -436,10 +674,16 @@ function tick() {
     var dl = nodes[i].getAttribute("data-deadline");
     if (!dl) continue;
     var fake = { resolved: false, deadline: +dl, deadlineLabel: null };
-    var t = countdownText(fake);
-    if (t !== null) nodes[i].textContent = t;
+    var t2 = countdownText(fake);
+    if (t2 !== null) nodes[i].textContent = t2;
   }
 }
+
+try {
+  var savedLang = localStorage.getItem("tavernbets-lang");
+  if (savedLang && STRINGS[savedLang]) curLang = savedLang;
+} catch (e) {}
+applyLang(curLang);
 
 document.getElementById("create-btn").href = HELP_URL + "&func=CreateMarket";
 document.getElementById("realm-btn").href = REALM_URL;
@@ -447,6 +691,10 @@ document.getElementById("foot-realm").href = REALM_URL;
 document.getElementById("foot-source").href = REALM_URL + "$source";
 document.getElementById("foot-help").href = HELP_URL;
 document.getElementById("refresh-btn").addEventListener("click", refresh);
+var langBtns = document.querySelectorAll(".lang-switch button");
+for (var k = 0; k < langBtns.length; k++) {
+  langBtns[k].addEventListener("click", function () { setLang(this.getAttribute("data-lang")); });
+}
 setInterval(tick, 1000);
 setInterval(refresh, 60000);
 refresh();
