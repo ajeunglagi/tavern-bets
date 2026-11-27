@@ -113,6 +113,30 @@
   footer a { margin-right: 12px; }
   .empty { text-align: center; color: var(--muted); padding: 32px 12px; }
   .error { background: #3a1a14; border: 1px solid #6b2f24; color: #f5c0b5; border-radius: 10px; padding: 14px; }
+  .btn { font-family: inherit; }
+  #wallet-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 2px; }
+  #wallet-box .addr { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95rem; color: #7fd6a4; }
+  #wallet-box label { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  #wallet-amount { width: 96px; background: var(--card); border: 1px solid var(--card-border); color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 0.95rem; font-family: inherit; }
+  #wallet-msg { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; min-height: 1.2em; word-break: break-word; }
+  #wallet-msg.error { color: #f5c0b5; }
+  #wallet-msg.ok { color: #7fd6a4; }
+  #create-form { margin-top: 12px; }
+  #create-form label { display: block; margin-bottom: 10px; font-size: 0.9rem; color: var(--muted); }
+  #create-form input[type="text"], #create-form input[type="number"] {
+    display: block; width: 100%; margin-top: 4px; padding: 10px;
+    background: var(--card); border: 1px solid var(--card-border); color: var(--text);
+    border-radius: 8px; font-size: 1rem; font-family: inherit;
+  }
+  #create-form .bet-row { margin-top: 4px; }
+  .bet-feedback { font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; color: var(--muted); word-break: break-all; }
+  .bet-feedback.error { color: #f5c0b5; }
+  .bet-feedback.ok { color: #7fd6a4; }
+  .card.busy .bet-row .btn { opacity: 0.5; pointer-events: none; }
+  .social-row { display: flex; gap: 18px; margin: 0 0 14px; }
+  .social-row a { color: var(--muted); display: inline-flex; }
+  .social-row a:hover { color: var(--amber); }
+  .social-row svg { width: 22px; height: 22px; display: block; }
 </style>
 </head>
 <body>
@@ -131,9 +155,32 @@
       <span class="badge">Gnome Tavern Hackathon</span>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="create-btn" href="#" target="_blank" rel="noopener" data-i18n="create_market">+ Create a new market</a>
-      <a class="btn" id="realm-btn" href="#" target="_blank" rel="noopener" data-i18n="view_gnoweb">View on gnoweb</a>
+      <button type="button" class="btn primary" id="create-btn" data-i18n="create_market">+ Create a new market</button>
       <a class="btn" id="faucet-btn" href="https://faucet.gno.land" target="_blank" rel="noopener" data-i18n="faucet">Faucet test-GNOT</a>
+    </div>
+    <div id="wallet-box">
+      <button id="wallet-connect-btn" type="button" class="btn" data-i18n="connect_wallet">Connect Adena Wallet</button>
+      <span id="wallet-connected" style="display:none">
+        <span class="addr" id="wallet-addr"></span>
+        <button id="wallet-disconnect-btn" type="button" class="btn ghost" data-i18n="disconnect">Disconnect</button>
+      </span>
+      <label id="wallet-amount-wrap" style="display:none"><span data-i18n="bet_amount">Bet amount (GNOT)</span>
+        <input id="wallet-amount" type="number" min="0.000001" step="0.000001" value="1" inputmode="decimal">
+      </label>
+    </div>
+    <div id="wallet-msg" role="status"></div>
+    <div id="create-form" class="card" style="display:none">
+      <label><span data-i18n="create_question">Question (yes/no)</span>
+        <input id="create-question" type="text" maxlength="200" autocomplete="off">
+      </label>
+      <label><span data-i18n="create_duration">Duration (minutes)</span>
+        <input id="create-duration" type="number" min="1" max="525600" value="1440" inputmode="numeric">
+      </label>
+      <div class="bet-row">
+        <button id="create-submit-btn" type="button" class="btn primary" data-i18n="create_submit">Create market</button>
+        <button id="create-cancel-btn" type="button" class="btn ghost" data-i18n="create_cancel">Cancel</button>
+      </div>
+      <div id="create-feedback" class="bet-feedback"></div>
     </div>
   </header>
 
@@ -146,16 +193,21 @@
     <h2 data-i18n="how_to_play">How to play</h2>
     <ol>
       <li data-i18n="how_1">Create a market — write a yes/no question, set its duration (in minutes).</li>
-      <li data-i18n="how_2">Place a bet — click YES or NO, then complete the transaction on gnoweb (needs an Adena wallet or gnokey + test-GNOT from the faucet).</li>
+      <li data-i18n="how_2">Connect your Adena wallet (button above), then click YES or NO to bet directly from your wallet. Get test-GNOT from the faucet if you need it.</li>
       <li data-i18n="how_3">Resolve &amp; claim — after the deadline passes, the market creator decides the outcome. Winners claim their share; if there is no winner at all, bets are refunded in full.</li>
     </ol>
     <p style="color:var(--muted);font-size:.9rem" data-i18n="gnot_note">1 GNOT = 1,000,000 ugnot. All bets use test-GNOT on the Onyx testnet — no real money here.</p>
   </section>
 
   <footer>
-    <a id="foot-realm" href="#" target="_blank" rel="noopener" data-i18n="foot_realm">Live realm (gnoweb)</a>
-    <a id="foot-source" href="#" target="_blank" rel="noopener" data-i18n="foot_source">Source code</a>
-    <a id="foot-help" href="#" target="_blank" rel="noopener" data-i18n="foot_help">Functions &amp; gnokey commands</a>
+    <div class="social-row" role="group" aria-label="Social links">
+      <a href="https://github.com/ajeunglagi/tavern-bets" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a href="https://docs.gno.land" target="_blank" rel="noopener" aria-label="Docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></a>
+      <a href="https://discord.com/invite/gnoland" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885 1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.319 13.58.126 18.058a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.994 3.031.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.873-.892.077.077 0 0 1-.007-.13c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.13 12.3 12.3 0 0 1-1.874.891.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.031.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.419 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.419 0 1.333-.956 2.419-2.157 2.419z"/></svg></a>
+      <!-- TODO: replace "#" with the real Medium link — Ayah to provide (no official Gno.land Medium found). -->
+      <a href="#" aria-label="Medium (link coming soon)" title="Medium link — to be added"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg></a>
+      <a href="https://x.com/iftahiftoh" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+    </div>
     <a href="https://dorahacks.io/hackathon/gnome-tavern" target="_blank" rel="noopener">DoraHacks — Gnome Tavern</a>
     <p data-i18n="footer_text">Tavern Bets — solo entry by ajeunglagi for the Gnome Tavern Hackathon. Market data comes straight from the Onyx testnet.</p>
   </footer>
@@ -172,9 +224,270 @@
  * content from the chain and are NEVER translated.
  */
 var PKG_PATH = "gno.land/r/g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595/tavernbets";
-var REALM_URL = "https://onyx.testnets.gno.land/r/g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595/tavernbets";
 var RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
-var HELP_URL = REALM_URL + "$help";
+
+/* Adena wallet connect (window.adena, injected by the Adena extension).
+ * Docs: https://docs.adena.app/integrations/sample-usage
+ * SDK types: @adena-wallet/sdk 0.0.14 — window.adena.AddEstablish(name),
+ * GetAccount(), GetNetwork(), SwitchNetwork(chainId),
+ * AddNetwork({chainId, chainName, rpcUrl}),
+ * DoContract({messages, gasFee, gasWanted}).
+ * DoContract message for a realm call: {type: "/vm.m_call", value:
+ * {caller, send, max_deposit, pkg_path, func, args}} (MsgCall, see
+ * @gnolang/gno-js-client 3.1.0 dist/proto/gno/vm.d.mts).
+ * Adena has no disconnect call — "Disconnect" here only forgets the
+ * connection locally (the user can also remove the site in Adena).
+ * Bets go to the Onyx testnet (chainId "onyx-1"); the connect flow makes
+ * sure Adena is on that network first. */
+var ADENA_INSTALL_URL = "https://adena.app";
+var CHAIN_ID = "onyx-1";
+var ONYX_CHAIN_NAME = "Onyx Testnet";
+var BET_GAS_FEE = 10000;
+var BET_GAS_WANTED = 4000000;
+var CREATE_GAS_FEE = 20000;
+var CREATE_GAS_WANTED = 6000000;
+var walletAddress = null;
+var walletEventsBound = false;
+
+function hasAdena() {
+  return typeof window !== "undefined" && !!window.adena;
+}
+
+function showWalletMsg(msg, kind) {
+  var elx = document.getElementById("wallet-msg");
+  if (!elx) return;
+  elx.textContent = msg || "";
+  elx.className = kind || "";
+}
+
+function showNotInstalled() {
+  var elx = document.getElementById("wallet-msg");
+  if (!elx) return;
+  elx.textContent = t("wallet_not_installed") + " ";
+  elx.className = "error";
+  var a = document.createElement("a");
+  a.href = ADENA_INSTALL_URL; a.target = "_blank"; a.rel = "noopener";
+  a.textContent = t("wallet_install");
+  elx.appendChild(a);
+}
+
+function updateWalletUI() {
+  var connected = !!walletAddress;
+  var cBtn = document.getElementById("wallet-connect-btn");
+  var cBox = document.getElementById("wallet-connected");
+  var amtWrap = document.getElementById("wallet-amount-wrap");
+  if (cBtn) cBtn.style.display = connected ? "none" : "";
+  if (cBox) cBox.style.display = connected ? "" : "none";
+  if (amtWrap) amtWrap.style.display = connected ? "" : "none";
+  if (connected) {
+    var addrEl = document.getElementById("wallet-addr");
+    if (addrEl) addrEl.textContent = shortAddr(walletAddress);
+  }
+}
+
+function setWallet(address, silent) {
+  walletAddress = address;
+  try { localStorage.setItem("tavernbets-wallet", address); } catch (e) {}
+  updateWalletUI();
+  if (!silent) showWalletMsg(t("wallet_connected") + " " + shortAddr(address), "ok");
+  if (lastMarkets) renderMarkets(lastMarkets);
+}
+
+function disconnectWallet(silent) {
+  walletAddress = null;
+  try { localStorage.removeItem("tavernbets-wallet"); } catch (e) {}
+  updateWalletUI();
+  if (!silent) showWalletMsg(t("wallet_disconnected"));
+  if (lastMarkets) renderMarkets(lastMarkets);
+}
+
+function ensureOnyxNetwork() {
+  // Resolves when Adena is on the Onyx testnet; adds the network if needed.
+  return window.adena.GetNetwork().then(function (net) {
+    var cid = net && net.data && net.data.chainId;
+    if (cid === CHAIN_ID) return;
+    return window.adena.SwitchNetwork(CHAIN_ID).then(function (sw) {
+      if (sw && sw.status === "success") return;
+      throw new Error("switch");
+    }).catch(function () {
+      return window.adena.AddNetwork({ chainId: CHAIN_ID, chainName: ONYX_CHAIN_NAME, rpcUrl: RPC_URL }).then(function (add) {
+        if (!add || add.status !== "success") throw new Error("add network");
+        return window.adena.SwitchNetwork(CHAIN_ID);
+      }).then(function (sw2) {
+        if (!sw2 || sw2.status !== "success") throw new Error("switch");
+      });
+    });
+  });
+}
+
+function bindWalletEvents() {
+  if (walletEventsBound || !hasAdena() || typeof window.adena.On !== "function") return;
+  walletEventsBound = true;
+  try {
+    window.adena.On("changedAccount", function (address) {
+      if (address) setWallet(address, true);
+      else disconnectWallet(true);
+    });
+    window.adena.On("changedNetwork", function (chainId) {
+      if (chainId !== CHAIN_ID) showWalletMsg(t("wallet_wrong_network"), "error");
+    });
+  } catch (e) { /* older Adena: events unsupported */ }
+}
+
+function connectWallet() {
+  if (!hasAdena()) { showNotInstalled(); return; }
+  showWalletMsg("");
+  window.adena.AddEstablish("Tavern Bets").then(function (res) {
+    if (!res || res.status !== "success") {
+      throw new Error((res && res.message) || t("wallet_connect_failed"));
+    }
+    return ensureOnyxNetwork();
+  }).then(function () {
+    return window.adena.GetAccount();
+  }).then(function (acc) {
+    if (!acc || acc.status !== "success" || !acc.data || !acc.data.address) {
+      throw new Error((acc && acc.message) || t("wallet_connect_failed"));
+    }
+    bindWalletEvents();
+    setWallet(acc.data.address);
+  }).catch(function (e) {
+    var m = (e && e.message) ? e.message : t("wallet_connect_failed");
+    showWalletMsg(t("wallet_connect_failed") + ": " + m, "error");
+  });
+}
+
+function restoreWallet() {
+  // Silent best-effort restore on page load; never blocks the page.
+  var saved = null;
+  try { saved = localStorage.getItem("tavernbets-wallet"); } catch (e) {}
+  if (!saved || !hasAdena()) return;
+  window.adena.GetAccount().then(function (acc) {
+    if (!acc || acc.status !== "success" || !acc.data || !acc.data.address) return;
+    if (acc.data.address !== saved) return;
+    return window.adena.GetNetwork().then(function (net) {
+      var cid = net && net.data && net.data.chainId;
+      if (cid !== CHAIN_ID) return; // wrong network: let the user reconnect (switches network)
+      bindWalletEvents();
+      setWallet(acc.data.address, true);
+    });
+  }).catch(function () {
+    try { localStorage.removeItem("tavernbets-wallet"); } catch (e2) {}
+  });
+}
+
+function ugnotFromGnot(gnot) {
+  var n = Number(gnot);
+  if (!isFinite(n) || n <= 0) return null;
+  var u = Math.round(n * 1000000);
+  if (u <= 0) return null;
+  return u;
+}
+
+function setFeedback(feedbackEl, msg, kind) {
+  if (!feedbackEl) return;
+  feedbackEl.textContent = msg || "";
+  feedbackEl.className = "bet-feedback" + (kind ? " " + kind : "");
+}
+
+function doContractCall(func, args, sendUgnot, feedbackEl, sentKey, failedKey, gasFee, gasWanted) {
+  var p;
+  try {
+    p = window.adena.DoContract({
+      messages: [{
+        type: "/vm.m_call",
+        value: {
+          caller: walletAddress,
+          send: sendUgnot ? sendUgnot + "ugnot" : "",
+          max_deposit: "",
+          pkg_path: PKG_PATH,
+          func: func,
+          args: args
+        }
+      }],
+      gasFee: gasFee || BET_GAS_FEE,
+      gasWanted: gasWanted || BET_GAS_WANTED
+    });
+  } catch (e) {
+    setFeedback(feedbackEl, (e && e.message) ? e.message : t(failedKey), "error");
+    return Promise.resolve(false);
+  }
+  return p.then(function (r) {
+    if (r && r.status === "success") {
+      var hash = r.data && r.data.hash ? r.data.hash : "";
+      setFeedback(feedbackEl, t(sentKey) + (hash ? " Tx: " + hash : ""), "ok");
+      setTimeout(refresh, 6000);
+      return true;
+    }
+    var m = (r && r.message) || t(failedKey);
+    if (r && r.type === "TRANSACTION_REJECTED") m = t("bet_rejected");
+    setFeedback(feedbackEl, m, "error");
+    return false;
+  }).catch(function (e) {
+    setFeedback(feedbackEl, (e && e.message) ? e.message : t(failedKey), "error");
+    return false;
+  });
+}
+
+function betViaAdena(market, yes, feedbackEl, card) {
+  var amtInput = document.getElementById("wallet-amount");
+  var ugnot = ugnotFromGnot(amtInput ? amtInput.value : "1");
+  if (ugnot === null) { setFeedback(feedbackEl, t("bet_invalid_amount"), "error"); return; }
+  card.classList.add("busy");
+  setFeedback(feedbackEl, t("bet_sending"));
+  doContractCall("Bet", [String(market.id), yes ? "true" : "false"], ugnot, feedbackEl, "bet_sent", "bet_failed")
+    .then(function () { card.classList.remove("busy"); });
+}
+
+function claimViaAdena(market, func, feedbackEl, card) {
+  var sendingKey = func === "Claim" ? "claim_sending" : "refund_sending";
+  var sentKey = func === "Claim" ? "claim_sent" : "refund_sent";
+  var failedKey = func === "Claim" ? "claim_failed" : "refund_failed";
+  card.classList.add("busy");
+  setFeedback(feedbackEl, t(sendingKey));
+  doContractCall(func, [String(market.id)], 0, feedbackEl, sentKey, failedKey)
+    .then(function () { card.classList.remove("busy"); });
+}
+
+function onCreateClick() {
+  var form = document.getElementById("create-form");
+  if (!walletAddress) {
+    showWalletMsg(t("connect_to_create"), "error");
+    connectWallet();
+    return;
+  }
+  var show = form.style.display === "none";
+  form.style.display = show ? "" : "none";
+  if (show) {
+    var q = document.getElementById("create-question");
+    if (q) q.focus();
+    setFeedback(document.getElementById("create-feedback"), "");
+  }
+}
+
+function submitCreateMarket() {
+  var qEl = document.getElementById("create-question");
+  var dEl = document.getElementById("create-duration");
+  var fb = document.getElementById("create-feedback");
+  var q = qEl ? qEl.value.trim() : "";
+  var d = dEl ? parseInt(dEl.value, 10) : NaN;
+  if (!q || !isFinite(d) || d < 1 || d > 525600) {
+    setFeedback(fb, t("create_invalid"), "error");
+    return;
+  }
+  if (!walletAddress) {
+    setFeedback(fb, t("connect_to_create"), "error");
+    connectWallet();
+    return;
+  }
+  var btn = document.getElementById("create-submit-btn");
+  btn.disabled = true;
+  setFeedback(fb, t("create_sending"));
+  doContractCall("CreateMarket", [q, String(d)], 0, fb, "create_sent", "create_failed", CREATE_GAS_FEE, CREATE_GAS_WANTED)
+    .then(function (ok) {
+      btn.disabled = false;
+      if (ok) { qEl.value = ""; dEl.value = "1440"; }
+    });
+}
 
 var STRINGS = {
   en: {
@@ -182,18 +495,14 @@ var STRINGS = {
     tagline: "Mini prediction market on Gno.land — create yes/no questions, bet test-GNOT, winners split the pool pro-rata.",
     badge_testnet: "Test-GNOT only — not real money",
     create_market: "+ Create a new market",
-    view_gnoweb: "View on gnoweb",
     faucet: "Faucet test-GNOT",
     loading: "Loading markets from the chain…",
     refresh: "Refresh",
     how_to_play: "How to play",
     how_1: "Create a market — write a yes/no question, set its duration (in minutes).",
-    how_2: "Place a bet — click YES or NO, then complete the transaction on gnoweb (needs an Adena wallet or gnokey + test-GNOT from the faucet).",
+    how_2: "Connect your Adena wallet (button above), then click YES or NO to bet directly from your wallet. Get test-GNOT from the faucet if you need it.",
     how_3: "Resolve & claim — after the deadline passes, the market creator decides the outcome. Winners claim their share; if there is no winner at all, bets are refunded in full.",
     gnot_note: "1 GNOT = 1,000,000 ugnot. All bets use test-GNOT on the Onyx testnet — no real money here.",
-    foot_realm: "Live realm (gnoweb)",
-    foot_source: "Source code",
-    foot_help: "Functions & gnokey commands",
     footer_text: "Tavern Bets — solo entry by ajeunglagi for the Gnome Tavern Hackathon. Market data comes straight from the Onyx testnet.",
     deadline_passed: "Deadline passed — waiting for resolve",
     closes_in: "Closes in ",
@@ -210,36 +519,65 @@ var STRINGS = {
     bet: [" bet", " bets"],
     deadline_label: "Deadline: ",
     resolved_suffix: " · resolved",
-    bet_note_open: "These buttons open gnoweb with the market and your choice pre-filled — complete the bet there (Adena wallet / gnokey, 1 GNOT as an example, change it if you like).",
+    bet_note_connect: "Connect your Adena wallet (button above) to bet. Get test-GNOT from the faucet.",
     bet_terminal: "Or bet from the terminal (gnokey)",
     cmd_yes: "# YES (1 GNOT, example — change the amount if you like):",
     cmd_no: "# NO (1 GNOT):",
     claim: "Claim winnings",
     refund: "Refund bet",
-    claim_note: "Claim/refund opens on gnoweb (the form is pre-filled with the market). Claim is for winners only; refund only when there is no winner.",
-    banner: "Live feed unreachable ({reason}) — showing a real snapshot from the chain as of {time} UTC. The latest data is on gnoweb.",
+    claim_note_connect: "Connect your Adena wallet (button above) to claim or refund. Claim is for winners only; refund only when there is no winner.",
+    banner: "Live feed unreachable ({reason}) — showing a real snapshot from the chain as of {time} UTC. Try refreshing later.",
     snapshot_status: "Snapshot {time} UTC · {n} markets",
     timeout: "15-second timeout",
     live_status: "LIVE from chain · updated {time} · {n} markets",
-    fetch_failed: "fetch failed"
+    fetch_failed: "fetch failed",
+    connect_wallet: "Connect Adena Wallet",
+    disconnect: "Disconnect",
+    bet_amount: "Bet amount (GNOT)",
+    wallet_connected: "Wallet connected",
+    wallet_disconnected: "Wallet disconnected",
+    wallet_not_installed: "Adena wallet is not installed. Install it to connect your wallet.",
+    wallet_install: "Install Adena",
+    wallet_connect_failed: "Could not connect wallet",
+    wallet_wrong_network: "Please switch Adena to the Onyx testnet (onyx-1) to bet.",
+    bet_sending: "Sending bet — approve it in Adena…",
+    bet_sent: "Bet sent!",
+    bet_failed: "Bet failed",
+    bet_rejected: "Transaction rejected in Adena.",
+    bet_invalid_amount: "Enter a bet amount greater than 0 (up to 6 decimals).",
+    claim_sending: "Sending claim — approve it in Adena…",
+    claim_sent: "Claim sent!",
+    claim_failed: "Claim failed",
+    refund_sending: "Sending refund — approve it in Adena…",
+    refund_sent: "Refund sent!",
+    refund_failed: "Refund failed",
+    bet_note_connected: "Wallet connected — clicking YES or NO sends the bet from your wallet (amount above). Approve it in Adena.",
+    claim_note_connected: "Wallet connected — clicking Claim / Refund sends it from your wallet. Approve it in Adena.",
+    connect_to_bet: "Connect your Adena wallet to bet.",
+    connect_to_claim: "Connect your Adena wallet to claim or refund.",
+    connect_to_create: "Connect your Adena wallet to create a market.",
+    create_question: "Question (yes/no)",
+    create_duration: "Duration (minutes)",
+    create_submit: "Create market",
+    create_cancel: "Cancel",
+    create_sending: "Creating market — approve it in Adena…",
+    create_sent: "Market created!",
+    create_failed: "Market creation failed",
+    create_invalid: "Enter a question and a duration between 1 and 525600 minutes."
   },
   ru: {
     meta_description: "Tavern Bets: мини-рынок предсказаний в тестовой сети Gno.land Onyx. Создавайте вопросы «да/нет», ставьте test-GNOT, победители делят пул поровну.",
     tagline: "Мини-рынок предсказаний на Gno.land — создавайте вопросы «да/нет», ставьте test-GNOT, победители делят пул поровну.",
     badge_testnet: "Только test-GNOT — не настоящие деньги",
     create_market: "+ Создать новый рынок",
-    view_gnoweb: "Открыть в gnoweb",
     faucet: "Фаусет test-GNOT",
     loading: "Загрузка рынков из чейна…",
     refresh: "Обновить",
     how_to_play: "Как играть",
     how_1: "Создайте рынок — напишите вопрос «да/нет» и задайте длительность (в минутах).",
-    how_2: "Сделайте ставку — нажмите ДА или НЕТ, затем подтвердите транзакцию в gnoweb (нужен кошелёк Adena или gnokey + test-GNOT из фаусета).",
+    how_2: "Подключите кошелёк Adena (кнопка выше), затем нажмите ДА или НЕТ, чтобы сделать ставку напрямую из кошелька. Test-GNOT — из фаусета.",
     how_3: "Завершение и выплата — после дедлайна создатель рынка определяет исход. Победители забирают свою долю; если победителей нет вообще, ставки возвращаются полностью.",
     gnot_note: "1 GNOT = 1 000 000 ugnot. Все ставки — в test-GNOT в тестовой сети Onyx, настоящих денег здесь нет.",
-    foot_realm: "Лайв-реалм (gnoweb)",
-    foot_source: "Исходный код",
-    foot_help: "Функции и команды gnokey",
     footer_text: "Tavern Bets — сольная работа ajeunglagi для хакатона Gnome Tavern. Данные рынков берутся напрямую из тестовой сети Onyx.",
     deadline_passed: "Дедлайн прошёл — ждём завершения",
     closes_in: "Закрывается через ",
@@ -256,36 +594,65 @@ var STRINGS = {
     bet: [" ставка", " ставки", " ставок"],
     deadline_label: "Дедлайн: ",
     resolved_suffix: " · завершён",
-    bet_note_open: "Эти кнопки откроют gnoweb с уже выбранными рынком и исходом — завершите ставку там (кошелёк Adena / gnokey, 1 GNOT как пример, сумму можно изменить).",
+    bet_note_connect: "Подключите кошелёк Adena (кнопка выше), чтобы делать ставки. Test-GNOT — из фаусета.",
     bet_terminal: "Или ставка из терминала (gnokey)",
     cmd_yes: "# ДА (1 GNOT, пример — измените сумму, если хотите):",
     cmd_no: "# НЕТ (1 GNOT):",
     claim: "Забрать выигрыш",
     refund: "Вернуть ставку",
-    claim_note: "Выплата/возврат открываются в gnoweb (форма уже заполнена данными рынка). Выплата — только победителям; возврат — только если победителей нет.",
-    banner: "Живая лента недоступна ({reason}) — показан реальный снимок состояния чейна на {time} UTC. Актуальные данные — в gnoweb.",
+    claim_note_connect: "Подключите кошелёк Adena (кнопка выше), чтобы забрать выигрыш или вернуть ставку. Выплата — только победителям; возврат — только если победителей нет.",
+    banner: "Живая лента недоступна ({reason}) — показан реальный снимок состояния чейна на {time} UTC. Попробуйте обновить страницу позже.",
     snapshot_status: "Снимок {time} UTC · рынков: {n}",
     timeout: "таймаут 15 секунд",
     live_status: "LIVE из чейна · обновлено {time} · рынков: {n}",
-    fetch_failed: "ошибка загрузки"
+    fetch_failed: "ошибка загрузки",
+    connect_wallet: "Подключить кошелёк Adena",
+    disconnect: "Отключить",
+    bet_amount: "Сумма ставки (GNOT)",
+    wallet_connected: "Кошелёк подключён",
+    wallet_disconnected: "Кошелёк отключён",
+    wallet_not_installed: "Кошелёк Adena не установлен. Установите его, чтобы подключить кошелёк.",
+    wallet_install: "Установить Adena",
+    wallet_connect_failed: "Не удалось подключить кошелёк",
+    wallet_wrong_network: "Переключите Adena на тестовую сеть Onyx (onyx-1), чтобы делать ставки.",
+    bet_sending: "Отправка ставки — подтвердите её в Adena…",
+    bet_sent: "Ставка отправлена!",
+    bet_failed: "Ставка не удалась",
+    bet_rejected: "Транзакция отклонена в Adena.",
+    bet_invalid_amount: "Введите сумму ставки больше 0 (до 6 знаков после запятой).",
+    claim_sending: "Отправка запроса на выплату — подтвердите в Adena…",
+    claim_sent: "Запрос на выплату отправлен!",
+    claim_failed: "Выплата не удалась",
+    refund_sending: "Отправка запроса на возврат — подтвердите в Adena…",
+    refund_sent: "Запрос на возврат отправлен!",
+    refund_failed: "Возврат не удался",
+    bet_note_connected: "Кошелёк подключён — нажатие ДА или НЕТ отправит ставку из вашего кошелька (сумма выше). Подтвердите её в Adena.",
+    claim_note_connected: "Кошелёк подключён — нажатие «Забрать выигрыш» / «Вернуть ставку» отправит запрос из вашего кошелька. Подтвердите его в Adena.",
+    connect_to_bet: "Подключите кошелёк Adena, чтобы сделать ставку.",
+    connect_to_claim: "Подключите кошелёк Adena, чтобы забрать выигрыш или вернуть ставку.",
+    connect_to_create: "Подключите кошелёк Adena, чтобы создать рынок.",
+    create_question: "Вопрос (да/нет)",
+    create_duration: "Длительность (минуты)",
+    create_submit: "Создать рынок",
+    create_cancel: "Отмена",
+    create_sending: "Создание рынка — подтвердите в Adena…",
+    create_sent: "Рынок создан!",
+    create_failed: "Не удалось создать рынок",
+    create_invalid: "Введите вопрос и длительность от 1 до 525600 минут."
   },
   zh: {
     meta_description: "Tavern Bets：Gno.land Onyx 测试网迷你预测市场。创建是/否问题，下注 test-GNOT，获胜者按比例瓜分奖池。",
     tagline: "Gno.land 迷你预测市场——创建是/否问题，下注 test-GNOT，获胜者按比例瓜分奖池。",
     badge_testnet: "仅限 test-GNOT——不是真钱",
     create_market: "+ 创建新市场",
-    view_gnoweb: "在 gnoweb 查看",
     faucet: "领取 test-GNOT",
     loading: "正在从链上加载市场…",
     refresh: "刷新",
     how_to_play: "玩法",
     how_1: "创建市场——写一个是/否问题，并设置持续时间（分钟）。",
-    how_2: "下注——点击“是”或“否”，然后在 gnoweb 上完成交易（需要 Adena 钱包或 gnokey，以及从水龙头领取的 test-GNOT）。",
+    how_2: "连接 Adena 钱包（上方按钮），然后点击“是”或“否”直接从钱包下注。test-GNOT 请从水龙头领取。",
     how_3: "结算与领奖——截止后由市场创建者判定结果。获胜者领取自己的份额；如果没有任何获胜者，注金将全额退还。",
     gnot_note: "1 GNOT = 1,000,000 ugnot。所有投注均使用 Onyx 测试网的 test-GNOT，这里没有真钱。",
-    foot_realm: "实时 realm（gnoweb）",
-    foot_source: "源代码",
-    foot_help: "函数与 gnokey 命令",
     footer_text: "Tavern Bets——ajeunglagi 参加 Gnome Tavern 黑客松的个人作品。市场数据直接来自 Onyx 测试网。",
     deadline_passed: "已截止——等待结算",
     closes_in: "将于 ",
@@ -302,18 +669,51 @@ var STRINGS = {
     bet: [" 注"],
     deadline_label: "截止：",
     resolved_suffix: " · 已结算",
-    bet_note_open: "这些按钮会在 gnoweb 打开已预填市场和选项的页面——请在那里完成下注（Adena 钱包 / gnokey，1 GNOT 仅为示例，可自行修改）。",
+    bet_note_connect: "请连接 Adena 钱包（上方按钮）以下注。test-GNOT 请从水龙头领取。",
     bet_terminal: "或通过终端下注（gnokey）",
     cmd_yes: "# 是（1 GNOT，仅为示例——可自行修改金额）：",
     cmd_no: "# 否（1 GNOT）：",
     claim: "领取奖金",
     refund: "退回注金",
-    claim_note: "领奖/退款将在 gnoweb 打开（表单已预填市场信息）。仅获胜者可领奖；仅在无人获胜时可退款。",
-    banner: "实时数据无法获取（{reason}）——显示截至 {time} UTC 的真实链上快照。最新数据请查看 gnoweb。",
+    claim_note_connect: "请连接 Adena 钱包（上方按钮）以领奖或退款。仅获胜者可领奖；仅在无人获胜时可退款。",
+    banner: "实时数据无法获取（{reason}）——显示截至 {time} UTC 的真实链上快照。请稍后刷新页面。",
     snapshot_status: "快照 {time} UTC · 共 {n} 个市场",
     timeout: "15 秒超时",
     live_status: "链上实时 · 更新于 {time} · 共 {n} 个市场",
-    fetch_failed: "加载失败"
+    fetch_failed: "加载失败",
+    connect_wallet: "连接 Adena 钱包",
+    disconnect: "断开连接",
+    bet_amount: "下注金额（GNOT）",
+    wallet_connected: "钱包已连接",
+    wallet_disconnected: "钱包已断开",
+    wallet_not_installed: "未安装 Adena 钱包。请安装后连接钱包。",
+    wallet_install: "安装 Adena",
+    wallet_connect_failed: "无法连接钱包",
+    wallet_wrong_network: "请将 Adena 切换到 Onyx 测试网（onyx-1）后再下注。",
+    bet_sending: "正在发送下注——请在 Adena 中确认…",
+    bet_sent: "下注已发送！",
+    bet_failed: "下注失败",
+    bet_rejected: "交易已在 Adena 中拒绝。",
+    bet_invalid_amount: "请输入大于 0 的下注金额（最多 6 位小数）。",
+    claim_sending: "正在发送领奖——请在 Adena 中确认…",
+    claim_sent: "领奖已发送！",
+    claim_failed: "领奖失败",
+    refund_sending: "正在发送退款——请在 Adena 中确认…",
+    refund_sent: "退款已发送！",
+    refund_failed: "退款失败",
+    bet_note_connected: "钱包已连接——点击“是”或“否”将从您的钱包发送下注（金额见上方）。请在 Adena 中确认。",
+    claim_note_connected: "钱包已连接——点击“领取奖金”/“退回注金”将从您的钱包发送请求。请在 Adena 中确认。",
+    connect_to_bet: "请连接 Adena 钱包以下注。",
+    connect_to_claim: "请连接 Adena 钱包以领奖或退款。",
+    connect_to_create: "请连接 Adena 钱包以创建市场。",
+    create_question: "问题（是/否）",
+    create_duration: "持续时间（分钟）",
+    create_submit: "创建市场",
+    create_cancel: "取消",
+    create_sending: "正在创建市场——请在 Adena 中确认…",
+    create_sent: "市场已创建！",
+    create_failed: "创建市场失败",
+    create_invalid: "请输入问题和 1 至 525600 分钟的持续时间。"
   }
 };
 
@@ -401,8 +801,8 @@ function hexEncode(str) {
 }
 
 function unescapeMd(s) {
-  // Render escapes inline-active markdown punctuation; gnoweb displays it
-  // unescaped, so do the same (display text only, inserted via textContent).
+  // Render escapes inline-active markdown punctuation; the realm renderer
+  // displays it unescaped, so do the same (display text only, inserted via textContent).
   return s.replace(/\\([\\*_[\]()~>\-+.!`#<&])/g, "$1");
 }
 
@@ -591,16 +991,26 @@ function renderMarkets(markets) {
     card.appendChild(meta);
 
     var row = el("div", "bet-row");
+    var feedback = el("div", "bet-feedback");
     if (!m.resolved) {
-      var bYes = el("a", "btn yes", t("yes"));
-      bYes.href = HELP_URL + "&func=Bet&marketID=" + m.id + "&yes=true";
-      bYes.target = "_blank"; bYes.rel = "noopener";
-      var bNo = el("a", "btn no", t("no"));
-      bNo.href = HELP_URL + "&func=Bet&marketID=" + m.id + "&yes=false";
-      bNo.target = "_blank"; bNo.rel = "noopener";
+      var bYes = el("button", "btn yes", t("yes"));
+      bYes.type = "button";
+      bYes.addEventListener("click", function () {
+        if (!walletAddress) { setFeedback(feedback, t("connect_to_bet"), "error"); connectWallet(); return; }
+        if (card.classList.contains("busy")) return;
+        betViaAdena(m, true, feedback, card);
+      });
+      var bNo = el("button", "btn no", t("no"));
+      bNo.type = "button";
+      bNo.addEventListener("click", function () {
+        if (!walletAddress) { setFeedback(feedback, t("connect_to_bet"), "error"); connectWallet(); return; }
+        if (card.classList.contains("busy")) return;
+        betViaAdena(m, false, feedback, card);
+      });
       row.appendChild(bYes); row.appendChild(bNo);
       card.appendChild(row);
-      card.appendChild(el("div", "bet-note", t("bet_note_open")));
+      card.appendChild(feedback);
+      card.appendChild(el("div", "bet-note", walletAddress ? t("bet_note_connected") : t("bet_note_connect")));
       var det = document.createElement("details");
       var sum = el("summary", null, t("bet_terminal"));
       det.appendChild(sum);
@@ -610,18 +1020,27 @@ function renderMarkets(markets) {
       det.appendChild(pre);
       card.appendChild(det);
     } else {
-      var bClaim = el("a", "btn claim", t("claim"));
-      bClaim.href = HELP_URL + "&func=Claim&marketID=" + m.id;
-      bClaim.target = "_blank"; bClaim.rel = "noopener";
+      var bClaim = el("button", "btn claim", t("claim"));
+      bClaim.type = "button";
+      bClaim.addEventListener("click", function () {
+        if (!walletAddress) { setFeedback(feedback, t("connect_to_claim"), "error"); connectWallet(); return; }
+        if (card.classList.contains("busy")) return;
+        claimViaAdena(m, "Claim", feedback, card);
+      });
       row.appendChild(bClaim);
       if (m.noWinners) {
-        var bRefund = el("a", "btn ghost", t("refund"));
-        bRefund.href = HELP_URL + "&func=Refund&marketID=" + m.id;
-        bRefund.target = "_blank"; bRefund.rel = "noopener";
+        var bRefund = el("button", "btn ghost", t("refund"));
+        bRefund.type = "button";
+        bRefund.addEventListener("click", function () {
+          if (!walletAddress) { setFeedback(feedback, t("connect_to_claim"), "error"); connectWallet(); return; }
+          if (card.classList.contains("busy")) return;
+          claimViaAdena(m, "Refund", feedback, card);
+        });
         row.appendChild(bRefund);
       }
       card.appendChild(row);
-      card.appendChild(el("div", "bet-note", t("claim_note")));
+      card.appendChild(feedback);
+      card.appendChild(el("div", "bet-note", walletAddress ? t("claim_note_connected") : t("claim_note_connect")));
     }
     root.appendChild(card);
   });
@@ -685,16 +1104,21 @@ try {
 } catch (e) {}
 applyLang(curLang);
 
-document.getElementById("create-btn").href = HELP_URL + "&func=CreateMarket";
-document.getElementById("realm-btn").href = REALM_URL;
-document.getElementById("foot-realm").href = REALM_URL;
-document.getElementById("foot-source").href = REALM_URL + "$source";
-document.getElementById("foot-help").href = HELP_URL;
+document.getElementById("create-btn").addEventListener("click", onCreateClick);
+document.getElementById("create-submit-btn").addEventListener("click", submitCreateMarket);
+document.getElementById("create-cancel-btn").addEventListener("click", function () {
+  document.getElementById("create-form").style.display = "none";
+  setFeedback(document.getElementById("create-feedback"), "");
+});
 document.getElementById("refresh-btn").addEventListener("click", refresh);
 var langBtns = document.querySelectorAll(".lang-switch button");
 for (var k = 0; k < langBtns.length; k++) {
   langBtns[k].addEventListener("click", function () { setLang(this.getAttribute("data-lang")); });
 }
+document.getElementById("wallet-connect-btn").addEventListener("click", connectWallet);
+document.getElementById("wallet-disconnect-btn").addEventListener("click", function () { disconnectWallet(); });
+updateWalletUI();
+restoreWallet();
 setInterval(tick, 1000);
 setInterval(refresh, 60000);
 refresh();
