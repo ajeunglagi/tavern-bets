@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tavern Bets — Mini Prediction Market (Gno testnet)</title>
-<meta name="description" content="Tavern Bets: pasar prediksi mini di Gno.land testnet Onyx. Buat pertanyaan ya/tidak, pasang taruhan test-GNOT, pemenang bagi pool pro-rata.">
+<meta name="description" content="Tavern Bets: mini prediction market on the Gno.land Onyx testnet. Create yes/no questions, bet test-GNOT, winners split the pool pro-rata.">
 <style>
   :root {
     --bg: #171310;
@@ -113,40 +113,40 @@
 <div class="wrap">
   <header>
     <h1><span class="tavern">Tavern</span> Bets</h1>
-    <p class="tagline">Pasar prediksi mini di Gno.land — buat pertanyaan ya/tidak, pasang taruhan test-GNOT, pemenang bagi pool pro-rata.</p>
+    <p class="tagline">Mini prediction market on Gno.land — create yes/no questions, bet test-GNOT, winners split the pool pro-rata.</p>
     <div class="badges">
       <span class="badge live">● Onyx testnet</span>
-      <span class="badge testnet">Test-GNOT only — bukan uang asli</span>
+      <span class="badge testnet">Test-GNOT only — not real money</span>
       <span class="badge">Gnome Tavern Hackathon</span>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="create-btn" href="#" target="_blank" rel="noopener">+ Buat market baru</a>
-      <a class="btn" id="realm-btn" href="#" target="_blank" rel="noopener">Lihat di gnoweb</a>
+      <a class="btn primary" id="create-btn" href="#" target="_blank" rel="noopener">+ Create a new market</a>
+      <a class="btn" id="realm-btn" href="#" target="_blank" rel="noopener">View on gnoweb</a>
       <a class="btn" href="https://faucet.gno.land" target="_blank" rel="noopener">Faucet test-GNOT</a>
     </div>
   </header>
 
-  <div id="statusbar"><span class="dot"></span><span id="status-text">Memuat market dari chain…</span><button id="refresh-btn" type="button">Refresh</button></div>
+  <div id="statusbar"><span class="dot"></span><span id="status-text">Loading markets from the chain…</span><button id="refresh-btn" type="button">Refresh</button></div>
   <div id="snapshot-banner"></div>
 
   <main id="markets"></main>
 
   <section class="how">
-    <h2>Cara main</h2>
+    <h2>How to play</h2>
     <ol>
-      <li><strong>Buat market</strong> — tulis pertanyaan ya/tidak, tentukan durasinya (dalam menit).</li>
-      <li><strong>Pasang taruhan</strong> — klik IYA atau TIDAK, lalu selesaikan transaksinya di gnoweb (butuh wallet Adena atau gnokey + test-GNOT dari faucet).</li>
-      <li><strong>Resolve &amp; klaim</strong> — setelah tenggat lewat, pembuat market menentukan hasilnya. Pemenang klaim bagiannya; kalau tidak ada pemenang sama sekali, taruhan bisa di-refund penuh.</li>
+      <li><strong>Create a market</strong> — write a yes/no question, set its duration (in minutes).</li>
+      <li><strong>Place a bet</strong> — click YES or NO, then complete the transaction on gnoweb (needs an Adena wallet or gnokey + test-GNOT from the faucet).</li>
+      <li><strong>Resolve &amp; claim</strong> — after the deadline passes, the market creator decides the outcome. Winners claim their share; if there is no winner at all, bets are refunded in full.</li>
     </ol>
-    <p style="color:var(--muted);font-size:.9rem">1 GNOT = 1.000.000 ugnot. Semua taruhan memakai test-GNOT di testnet Onyx — tidak ada uang asli di sini.</p>
+    <p style="color:var(--muted);font-size:.9rem">1 GNOT = 1,000,000 ugnot. All bets use test-GNOT on the Onyx testnet — no real money here.</p>
   </section>
 
   <footer>
     <a id="foot-realm" href="#" target="_blank" rel="noopener">Live realm (gnoweb)</a>
     <a id="foot-source" href="#" target="_blank" rel="noopener">Source code</a>
-    <a id="foot-help" href="#" target="_blank" rel="noopener">Fungsi &amp; perintah gnokey</a>
+    <a id="foot-help" href="#" target="_blank" rel="noopener">Functions &amp; gnokey commands</a>
     <a href="https://dorahacks.io/hackathon/gnome-tavern" target="_blank" rel="noopener">DoraHacks — Gnome Tavern</a>
-    <p>Tavern Bets — entri solo ajeunglagi untuk Gnome Tavern Hackathon. Data market diambil langsung dari testnet Onyx.</p>
+    <p>Tavern Bets — solo entry by ajeunglagi for the Gnome Tavern Hackathon. Market data comes straight from the Onyx testnet.</p>
   </footer>
 </div>
 
@@ -282,17 +282,17 @@ function countdownText(market) {
   if (market.resolved) return null;
   if (market.deadline === null) return market.deadlineLabel || "";
   var diff = market.deadline - Date.now();
-  if (diff <= 0) return "Tenggat lewat — menunggu resolve";
+  if (diff <= 0) return "Deadline passed — waiting for resolve";
   var s = Math.floor(diff / 1000);
   var d = Math.floor(s / 86400); s -= d * 86400;
   var h = Math.floor(s / 3600); s -= h * 3600;
   var min = Math.floor(s / 60); var sec = s - min * 60;
   var parts = [];
-  if (d > 0) parts.push(d + "h");
-  if (h > 0 || d > 0) parts.push(h + "j");
+  if (d > 0) parts.push(d + "d");
+  if (h > 0 || d > 0) parts.push(h + "h");
   if (min > 0 || h > 0 || d > 0) parts.push(min + "m");
-  if (h === 0 && d === 0) parts.push(sec + "d");
-  return "Tutup dalam " + parts.join(" ");
+  if (h === 0 && d === 0) parts.push(sec + "s");
+  return "Closes in " + parts.join(" ");
 }
 
 function el(tag, cls, text) {
@@ -305,14 +305,14 @@ function el(tag, cls, text) {
 function gnokeyBetCmd(market, yes) {
   return 'gnokey maketx call -pkgpath "' + PKG_PATH + '" -func "Bet" -args ' + market.id +
     ' -args ' + (yes ? "true" : "false") +
-    ' -send 1000000ugnot -gas-fee 10000ugnot -gas-wanted 4000000 -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <ALAMAT_ANDA>';
+    ' -send 1000000ugnot -gas-fee 10000ugnot -gas-wanted 4000000 -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <YOUR_ADDRESS>';
 }
 
 function renderMarkets(markets) {
   var root = document.getElementById("markets");
   root.textContent = "";
   if (!markets || markets.length === 0) {
-    var empty = el("div", "card empty", "Belum ada market. Buat yang pertama dari tombol di atas — butuh test-GNOT dari faucet.");
+    var empty = el("div", "card empty", "No markets yet. Create the first one from the button above — you'll need test-GNOT from the faucet.");
     root.appendChild(empty);
     return;
   }
@@ -320,27 +320,27 @@ function renderMarkets(markets) {
   var list = markets.slice().reverse();
   list.forEach(function (m) {
     var card = el("div", "card");
-    card.appendChild(el("div", "qid", "#" + m.id + " · dibuat oleh " + shortAddr(m.creator)));
+    card.appendChild(el("div", "qid", "#" + m.id + " · created by " + shortAddr(m.creator)));
     card.appendChild(el("h2", null, m.question));
     var badge = el("span", "status-badge " + (m.resolved ? "resolved" : "open"));
     if (m.resolved) {
-      badge.textContent = m.outcome === "YES" ? "Selesai — IYA menang" : m.outcome === "NO" ? "Selesai — TIDAK menang" : "Selesai";
+      badge.textContent = m.outcome === "YES" ? "Resolved — YES won" : m.outcome === "NO" ? "Resolved — NO won" : "Resolved";
     } else {
-      badge.textContent = "Buka";
+      badge.textContent = "Open";
     }
     card.appendChild(badge);
     if (m.resolved && m.noWinners) {
-      card.appendChild(el("div", "bet-note", "Tanpa pemenang — yang kalah bisa refund penuh taruhannya."));
+      card.appendChild(el("div", "bet-note", "No winners — the losing side can get a full refund of their stake."));
     }
     var pools = el("div", "pools");
     var py = el("div", "pool yes");
-    py.appendChild(el("div", "label", "IYA"));
+    py.appendChild(el("div", "label", "YES"));
     py.appendChild(el("div", "amount", fmtGnot(m.yesPool)));
-    py.appendChild(el("div", "bets", m.yesBets + (m.yesBets === 1 ? " taruhan" : " taruhan")));
+    py.appendChild(el("div", "bets", m.yesBets + (m.yesBets === 1 ? " bet" : " bets")));
     var pn = el("div", "pool no");
-    pn.appendChild(el("div", "label", "TIDAK"));
+    pn.appendChild(el("div", "label", "NO"));
     pn.appendChild(el("div", "amount", fmtGnot(m.noPool)));
-    pn.appendChild(el("div", "bets", m.noBets + " taruhan"));
+    pn.appendChild(el("div", "bets", m.noBets + (m.noBets === 1 ? " bet" : " bets")));
     pools.appendChild(py); pools.appendChild(pn);
     card.appendChild(pools);
     var total = m.yesPool + m.noPool;
@@ -353,43 +353,43 @@ function renderMarkets(markets) {
     cd.setAttribute("data-deadline", m.deadline === null ? "" : String(m.deadline));
     cd.setAttribute("data-resolved", m.resolved ? "1" : "0");
     var cdText = countdownText(m);
-    cd.textContent = cdText !== null ? cdText : (m.deadlineLabel ? "Tenggat: " + m.deadlineLabel : "");
+    cd.textContent = cdText !== null ? cdText : (m.deadlineLabel ? "Deadline: " + m.deadlineLabel : "");
     card.appendChild(cd);
-    var meta = el("div", "meta", "Tenggat: " + (m.deadlineLabel || "-") + (m.resolved ? " · sudah resolve" : ""));
+    var meta = el("div", "meta", "Deadline: " + (m.deadlineLabel || "-") + (m.resolved ? " · resolved" : ""));
     card.appendChild(meta);
 
     var row = el("div", "bet-row");
     if (!m.resolved) {
-      var bYes = el("a", "btn yes", "IYA");
+      var bYes = el("a", "btn yes", "YES");
       bYes.href = HELP_URL + "&func=Bet&marketID=" + m.id + "&yes=true";
       bYes.target = "_blank"; bYes.rel = "noopener";
-      var bNo = el("a", "btn no", "TIDAK");
+      var bNo = el("a", "btn no", "NO");
       bNo.href = HELP_URL + "&func=Bet&marketID=" + m.id + "&yes=false";
       bNo.target = "_blank"; bNo.rel = "noopener";
       row.appendChild(bYes); row.appendChild(bNo);
       card.appendChild(row);
-      card.appendChild(el("div", "bet-note", "Tombol membuka gnoweb dengan market + pilihan sudah terisi — selesaikan taruhannya di sana (wallet Adena / gnokey, 1 GNOT contoh, bisa diubah)."));
+      card.appendChild(el("div", "bet-note", "These buttons open gnoweb with the market and your choice pre-filled — complete the bet there (Adena wallet / gnokey, 1 GNOT as an example, change it if you like)."));
       var det = document.createElement("details");
-      var sum = el("summary", null, "Atau bet dari terminal (gnokey)");
+      var sum = el("summary", null, "Or bet from the terminal (gnokey)");
       det.appendChild(sum);
       var pre = el("pre", null,
-        "# IYA (1 GNOT, contoh — ubah jumlahnya sesukamu):\n" + gnokeyBetCmd(m, true) +
-        "\n\n# TIDAK (1 GNOT):\n" + gnokeyBetCmd(m, false));
+        "# YES (1 GNOT, example — change the amount if you like):\n" + gnokeyBetCmd(m, true) +
+        "\n\n# NO (1 GNOT):\n" + gnokeyBetCmd(m, false));
       det.appendChild(pre);
       card.appendChild(det);
     } else {
-      var bClaim = el("a", "btn claim", "Klaim kemenangan");
+      var bClaim = el("a", "btn claim", "Claim winnings");
       bClaim.href = HELP_URL + "&func=Claim&marketID=" + m.id;
       bClaim.target = "_blank"; bClaim.rel = "noopener";
       row.appendChild(bClaim);
       if (m.noWinners) {
-        var bRefund = el("a", "btn ghost", "Refund taruhan");
+        var bRefund = el("a", "btn ghost", "Refund bet");
         bRefund.href = HELP_URL + "&func=Refund&marketID=" + m.id;
         bRefund.target = "_blank"; bRefund.rel = "noopener";
         row.appendChild(bRefund);
       }
       card.appendChild(row);
-      card.appendChild(el("div", "bet-note", "Klaim/refund dibuka di gnoweb (form sudah terisi market-nya). Klaim hanya untuk pemenang; refund hanya kalau tidak ada pemenang."));
+      card.appendChild(el("div", "bet-note", "Claim/refund opens on gnoweb (the form is pre-filled with the market). Claim is for winners only; refund only when there is no winner."));
     }
     root.appendChild(card);
   });
@@ -403,30 +403,30 @@ function setStatus(mode, text) {
 
 function showSnapshot(reason) {
   var banner = document.getElementById("snapshot-banner");
-  banner.textContent = "Feed live tidak bisa dijangkau (" + reason + ") — menampilkan snapshot asli dari chain per " +
-    SNAPSHOT.generatedAtWIB + " WIB. Data terbaru ada di gnoweb.";
+  banner.textContent = "Live feed unreachable (" + reason + ") — showing a real snapshot from the chain as of " +
+    SNAPSHOT.generatedAtWIB + " UTC. The latest data is on gnoweb.";
   banner.classList.add("show");
   renderMarkets(SNAPSHOT.markets);
-  setStatus("snapshot", "Snapshot " + SNAPSHOT.generatedAtWIB + " WIB · " + SNAPSHOT.markets.length + " market");
+  setStatus("snapshot", "Snapshot " + SNAPSHOT.generatedAtWIB + " UTC · " + SNAPSHOT.markets.length + " markets");
 }
 
 function refresh() {
-  setStatus("live", "Memuat market dari chain…");
+  setStatus("live", "Loading markets from the chain…");
   document.getElementById("snapshot-banner").classList.remove("show");
   var done = false;
   var timer = setTimeout(function () {
-    if (!done) { done = true; showSnapshot("timeout 15 detik"); }
+    if (!done) { done = true; showSnapshot("15-second timeout"); }
   }, 15000);
   loadLive().then(function (markets) {
     if (done) return;
     done = true; clearTimeout(timer);
     renderMarkets(markets);
     var now = new Date();
-    setStatus("live", "LIVE dari chain · diperbarui " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " · " + markets.length + " market");
+    setStatus("live", "LIVE from chain · updated " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " · " + markets.length + " markets");
   }).catch(function (err) {
     if (done) return;
     done = true; clearTimeout(timer);
-    showSnapshot(err && err.message ? err.message : "gagal fetch");
+    showSnapshot(err && err.message ? err.message : "fetch failed");
   });
 }
 
