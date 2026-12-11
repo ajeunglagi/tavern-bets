@@ -1,10 +1,9 @@
 # Scan report — Tavern Bets (Run A, authored code only)
 
-Date: 2026-11-26 (re-run after the Render pagination fix; previous run
-2026-11-25, same result). Tool versions: OpenGrep 2.0.0, Trivy 0.76.2.
-OpenGrep ruleset commit: f1d2b56 (cached 24 Nov 2026, `git pull` 26 Nov:
-already up to date).
-Trivy DB: UpdatedAt 2026-11-26T07:04:32Z, DownloadedAt 2026-11-26T13:20:23Z.
+Date: 2026-11-25 (re-run after the Phase 2 refund fix; first run 2026-11-25
+Phase 1, same result). Tool versions: OpenGrep 2.0.0, Trivy 0.76.2.
+OpenGrep ruleset commit: f1d2b56 (cached 24 Nov 2026).
+Trivy DB: UpdatedAt 2026-11-24T13:06:50Z, DownloadedAt 2026-11-24T15:29:25Z.
 Target: ~/workspace/gno-tavern/tavernbets/ (4 files: 2 .gno, gnomod.toml, README.md).
 No vendored fixtures exist yet, so Run A = the whole project. Run B (full
 submission ZIP) does not apply until the repo is packaged.
@@ -31,3 +30,5 @@ submission ZIP) does not apply until the repo is packaged.
 Run A meets the own-code targets (0 ERROR / <10 WARNING SAST, 0 CRITICAL /
 0 HIGH Trivy, 0 secrets) — with the OpenGrep caveat above. Raw JSON:
 tavernbets-opengrep.json, tavernbets-trivy.json (in this directory).
+
+

@@ -11,7 +11,6 @@ import (
 	"chain"
 	"chain/banker"
 	"chain/runtime/unsafe"
-	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -25,16 +24,6 @@ const (
 	// maxMarketMinutes caps how far ahead a market deadline can be set
 	// (525600 minutes = 365 days).
 	maxMarketMinutes = int64(525600)
-	// pageSize is the enforced number of markets shown per Render page.
-	// Render never emits more than this many markets, no matter how
-	// large the collection grows.
-	pageSize = 5
-	// maxQuestionLen caps a market question at 80 runes in Render.
-	maxQuestionLen = 80
-	// pageQueryParam is the Render query parameter selecting a page
-	// (?page=N). This is the gnoweb pager idiom
-	// (gno.land/p/jeronimoalbi/pager/v0).
-	pageQueryParam = "page"
 )
 
 // Wager is one bet on one side of a market.
@@ -293,102 +282,7 @@ func Refund(cur realm, marketID int) int64 {
 	return amount
 }
 
-// parsePage extracts the requested page from Render's path argument and
-// clamps it to [1, totalPages]. It reads the ?page=N query parameter (the
-// gnoweb pager idiom) and falls back to a trailing numeric path segment
-// (e.g. "/2"). Missing, malformed, zero, or negative values mean page 1;
-// a page past the end clamps to the last page. The raw path is never
-// written into the output.
-func parsePage(path string, totalPages int) int {
-	page := 1
-	if u, err := url.Parse(path); err == nil {
-		raw := u.Query().Get(pageQueryParam)
-		if raw != "" {
-			if n, err := strconv.Atoi(raw); err == nil {
-				page = n
-			}
-		} else if seg := lastSegment(u.Path); seg != "" {
-			if n, err := strconv.Atoi(seg); err == nil {
-				page = n
-			}
-		}
-	}
-	if page < 1 {
-		page = 1
-	}
-	if totalPages > 0 && page > totalPages {
-		page = totalPages
-	}
-	return page
-}
-
-// lastSegment returns the final "/"-separated segment of p, or p itself
-// when it has no slash. An empty segment (trailing slash) returns "".
-func lastSegment(p string) string {
-	p = strings.TrimSuffix(p, "/")
-	if i := strings.LastIndex(p, "/"); i >= 0 {
-		return p[i+1:]
-	}
-	return p
-}
-
-// renderQuestion prepares a market question for the heading line of
-// Render. It folds line breaks and Unicode separators to spaces, strips
-// bidi/zero-width controls, escapes inline-active markdown punctuation
-// (the InlineText slot rules from gno.land/p/nt/markdown/sanitize/v0),
-// and caps the result at maxQuestionLen runes with "…" when cut. The
-// output is bounded and single-line no matter how long or hostile the
-// input is. This is the local equivalent of sanitize.InlineText: the
-// package cannot be imported here because the local toolchain cannot
-// fetch gno.land/p/... packages (the VM's egress proxy blocks RPC
-// downloads), so the slot rules are implemented inline and covered by
-// tests instead of depending on an unresolvable import.
-func renderQuestion(q string) string {
-	var b strings.Builder
-	runes := 0
-	truncated := false
-	for _, r := range q {
-		if runes >= maxQuestionLen {
-			truncated = true
-			break
-		}
-		// Fold line breaks and Unicode separators to a single space.
-		if r == '\n' || r == '\r' || r == '\u0085' || r == '\u2028' || r == '\u2029' {
-			b.WriteByte(' ')
-			runes++
-			continue
-		}
-		// Strip bidi controls and zero-width characters, so what is
-		// displayed always matches what is stored.
-		if r == '\u200b' || r == '\u200c' || r == '\u200d' || r == '\u200e' || r == '\u200f' ||
-			(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069') || r == '\ufeff' {
-			continue
-		}
-		// NUL becomes U+FFFD (CommonMark §2.3).
-		if r == 0 {
-			b.WriteString("\uFFFD")
-			runes++
-			continue
-		}
-		// Escape inline-active markdown punctuation.
-		switch r {
-		case '\\', '*', '_', '[', ']', '(', ')', '~', '>', '-', '+', '.', '!', '`', '#', '<', '&':
-			b.WriteByte('\\')
-		}
-		b.WriteRune(r)
-		runes++
-	}
-	if truncated {
-		b.WriteString("\u2026")
-	}
-	return b.String()
-}
-
-// Render shows one page of markets as Markdown for gnoweb. Markets are
-// paginated (pageSize per page) via the ?page=N query parameter; only the
-// requested page's entries are rendered, and question text is truncated,
-// so the response stays bounded no matter how many markets exist. Page
-// numbers outside the valid range clamp to the nearest page.
+// Render shows all markets as Markdown for gnoweb.
 func Render(path string) string {
 	var b strings.Builder
 	b.WriteString("# Tavern Bets\n\n")
@@ -397,15 +291,8 @@ func Render(path string) string {
 		b.WriteString("No markets yet. Create the first one from the Actions tab.\n")
 		return b.String()
 	}
-	totalPages := (len(markets) + pageSize - 1) / pageSize
-	page := parsePage(path, totalPages)
-	start := (page - 1) * pageSize
-	end := start + pageSize
-	if end > len(markets) {
-		end = len(markets)
-	}
-	for _, m := range markets[start:end] {
-		b.WriteString("## #" + strconv.Itoa(m.ID) + " — " + renderQuestion(m.Question) + "\n\n")
+	for _, m := range markets {
+		b.WriteString("## #" + strconv.Itoa(m.ID) + " — " + m.Question + "\n\n")
 		b.WriteString("- Creator: `" + m.Creator.String() + "`\n")
 		b.WriteString("- Deadline: " + time.Unix(m.Deadline, 0).Format("2006-01-02 15:04 UTC") + "\n")
 		b.WriteString("- YES pool: " + formatGNOT(m.YesPool) + " (" + strconv.Itoa(len(m.YesBets)) + " bets)\n")
@@ -428,15 +315,6 @@ func Render(path string) string {
 		}
 		b.WriteString("\n")
 	}
-	// Page navigation (relative ?page=N links, the gnoweb pager idiom).
-	b.WriteString("Page " + strconv.Itoa(page) + " of " + strconv.Itoa(totalPages))
-	if page > 1 {
-		b.WriteString(" — [« Prev](?page=" + strconv.Itoa(page-1) + ")")
-	}
-	if page < totalPages {
-		b.WriteString(" — [Next »](?page=" + strconv.Itoa(page+1) + ")")
-	}
-	b.WriteString("\n")
 	return b.String()
 }
 

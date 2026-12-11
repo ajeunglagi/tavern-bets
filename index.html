@@ -8,12 +8,17 @@
 <style>
   :root {
     --bg: #171310;
-    --card: #221c17;
-    --card-border: #3a2f26;
-    --text: #f3ede4;
-    --muted: #a89a8a;
+    --bg-warm: #241a12;
+    --card: #241d16;
+    --card-border: #40342a;
+    --card-border-soft: #33291f;
+    --text: #f6efe3;
+    --muted: #b3a48f;
     --amber: #e8a33d;
-    --nav-bg: #100d0b;
+    --amber-deep: #c07f1f;
+    --gold: #f2c069;
+    --gold-soft: #f5d9a0;
+    --nav-bg: #120e0a;
     --blue: #2f6bff;
     --blue-dark: #2456cc;
     --green: #4caf7d;
@@ -21,25 +26,37 @@
     --red: #d96a5f;
     --red-dark: #a03d33;
     --link: #f0b45a;
+    --shadow-card: 0 10px 28px rgba(0, 0, 0, .35);
+    --shadow-pop: 0 16px 40px rgba(0, 0, 0, .55);
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
+    margin: 0; color: var(--text);
+    background:
+      radial-gradient(1100px 480px at 50% -8%, rgba(232, 163, 61, .13), transparent 65%),
+      radial-gradient(900px 500px at 100% 0%, rgba(120, 72, 20, .18), transparent 60%),
+      linear-gradient(180deg, var(--bg-warm) 0%, var(--bg) 320px);
+    background-attachment: fixed;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   a { color: var(--link); }
   .lang-switch { display: flex; gap: 6px; }
   .lang-switch button {
     background: none; border: 1px solid var(--card-border); color: var(--muted);
-    border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    transition: color .18s ease, border-color .18s ease, background-color .18s ease;
   }
-  .lang-switch button.active { color: var(--amber); border-color: var(--amber); }
+  .lang-switch button:hover { color: var(--text); border-color: var(--amber); }
+  .lang-switch button.active { color: #1a1206; border-color: var(--amber-deep); background: linear-gradient(180deg, var(--gold), var(--amber)); }
   .tagline { color: var(--muted); margin: 4px 0 12px; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .badge {
-    display: inline-block; font-size: 0.8rem; padding: 3px 10px;
+    display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 4px 11px;
     border: 1px solid var(--card-border); border-radius: 999px; color: var(--muted);
+    background: rgba(255, 255, 255, .03);
   }
   .badge.live { color: #7fd6a4; border-color: var(--green-dark); }
   .badge.testnet { color: var(--amber); border-color: #6b4d1f; }
@@ -48,54 +65,69 @@
     display: inline-block; text-decoration: none; cursor: pointer;
     padding: 10px 16px; border-radius: 10px; border: 1px solid var(--card-border);
     background: var(--card); color: var(--text); font-size: 0.95rem; font-weight: 600;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .12s ease, filter .18s ease;
   }
-  .btn:hover { border-color: var(--amber); }
-  .btn.primary { background: var(--amber); border-color: var(--amber); color: #1a1206; }
+  .btn:hover { border-color: var(--amber); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: linear-gradient(180deg, var(--gold), var(--amber) 55%, var(--amber-deep)); border-color: var(--amber-deep); color: #1a1206; box-shadow: 0 6px 18px rgba(232, 163, 61, .28); }
+  .btn.primary:hover { filter: brightness(1.07); }
   #statusbar {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     font-size: 0.85rem; color: var(--muted); margin: 14px 0;
+    background: rgba(255, 255, 255, .03); border: 1px solid var(--card-border-soft);
+    border-radius: 12px; padding: 9px 12px;
   }
-  #statusbar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; }
-  #statusbar.snapshot .dot { background: var(--amber); }
+  #statusbar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; box-shadow: 0 0 0 3px rgba(76, 175, 125, .22); }
+  #statusbar.snapshot .dot { background: var(--amber); box-shadow: 0 0 0 3px rgba(232, 163, 61, .22); }
   #statusbar button {
     margin-left: auto; background: none; border: 1px solid var(--card-border);
     color: var(--text); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 0.85rem;
   }
   #snapshot-banner {
     display: none; background: #3a2c14; border: 1px solid #6b4d1f; color: #f5d9a0;
-    border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-size: 0.9rem;
+    border-radius: 12px; padding: 11px 14px; margin: 0 0 14px; font-size: 0.9rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
   }
   #snapshot-banner.show { display: block; }
   .card {
-    background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    background: linear-gradient(180deg, #2a2118, var(--card));
+    border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 20px; margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
   }
-  .card .qid { font-size: 0.8rem; color: var(--muted); }
-  .card h2 { font-size: 1.35rem; line-height: 1.3; margin: 4px 0 10px; }
+  .card:hover { border-color: #54432e; }
+  main .card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0, 0, 0, .45); }
+  .card .qid { font-size: 0.8rem; color: var(--muted); letter-spacing: .2px; }
+  .card h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; line-height: 1.32; margin: 6px 0 10px; font-weight: 700; letter-spacing: .1px; }
   .status-badge {
-    display: inline-block; font-size: 0.8rem; font-weight: 700;
-    padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700;
+    letter-spacing: .4px; text-transform: uppercase;
+    padding: 4px 11px; border-radius: 999px; margin-bottom: 10px;
   }
+  .status-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .status-badge.open { background: #123524; color: #7fd6a4; }
   .status-badge.resolved { background: #3a2c14; color: var(--amber); }
   .pools { display: flex; justify-content: space-between; gap: 10px; margin: 10px 0 6px; }
   .pool { flex: 1; }
   .pool .label { font-size: 0.8rem; color: var(--muted); }
-  .pool .amount { font-size: 1.25rem; font-weight: 700; }
+  .pool .amount { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .pool.yes .amount { color: #7fd6a4; }
   .pool.no { text-align: right; }
   .pool.no .amount { color: #f0937f; }
   .pool .bets { font-size: 0.8rem; color: var(--muted); }
-  .poolbar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #33291f; margin: 4px 0 12px; }
-  .poolbar .yes { background: var(--green); }
-  .poolbar .no { background: var(--red); }
-  .countdown { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95rem; color: var(--amber); margin: 4px 0 12px; }
+  .poolbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: #33291f; margin: 6px 0 14px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5); }
+  .poolbar .yes { background: linear-gradient(180deg, #66c491, var(--green-dark)); transition: width .5s ease; }
+  .poolbar .no { background: linear-gradient(180deg, #e07f70, var(--red-dark)); transition: width .5s ease; }
+  .countdown { display: inline-block; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9rem; font-weight: 600; color: var(--gold-soft); background: rgba(232, 163, 61, .1); border: 1px solid rgba(232, 163, 61, .35); border-radius: 999px; padding: 5px 12px; margin: 4px 0 12px; }
   .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
   .bet-row { display: flex; gap: 10px; }
   .bet-row .btn { flex: 1; text-align: center; font-size: 1.1rem; padding: 13px 10px; }
-  .btn.yes { background: var(--green-dark); border-color: var(--green-dark); color: #eafff3; }
-  .btn.no { background: var(--red-dark); border-color: var(--red-dark); color: #ffe9e6; }
-  .btn.claim { background: var(--amber); border-color: var(--amber); color: #1a1206; }
+  .btn.yes { background: linear-gradient(180deg, #3a9267, var(--green-dark)); border-color: #245c3e; color: #eafff3; box-shadow: 0 6px 16px rgba(46, 125, 84, .35); }
+  .btn.yes:hover { filter: brightness(1.1); border-color: var(--green); }
+  .btn.no { background: linear-gradient(180deg, #b44a3d, var(--red-dark)); border-color: #7c2e25; color: #ffe9e6; box-shadow: 0 6px 16px rgba(160, 61, 51, .35); }
+  .btn.no:hover { filter: brightness(1.1); border-color: var(--red); }
+  .btn.claim { background: linear-gradient(180deg, var(--gold), var(--amber) 55%, var(--amber-deep)); border-color: var(--amber-deep); color: #1a1206; box-shadow: 0 6px 18px rgba(232, 163, 61, .28); }
   .btn.ghost { background: transparent; }
   .bet-note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
   details { margin-top: 12px; font-size: 0.85rem; }
@@ -104,12 +136,14 @@
     background: #120e0b; border: 1px solid var(--card-border); border-radius: 8px;
     padding: 10px; overflow-x: auto; font-size: 0.75rem; white-space: pre-wrap; word-break: break-all;
   }
-  .how { margin-top: 28px; }
-  .how h2 { font-size: 1.2rem; }
-  .how ol { padding-left: 20px; }
+  .how { margin-top: 28px; background: linear-gradient(180deg, #241c14, #1d1610); border: 1px solid var(--card-border-soft); border-radius: 16px; padding: 20px 22px; }
+  .how h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; margin: 0 0 10px; }
+  .how ol { padding-left: 20px; margin: 0; }
   .how li { margin-bottom: 8px; }
-  footer { margin-top: 28px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--card-border); padding-top: 14px; }
-  footer a { margin-right: 12px; }
+  .how li::marker { color: var(--amber); font-weight: 700; }
+  footer { margin-top: 28px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--card-border); padding-top: 16px; padding-bottom: 8px; }
+  footer a { margin-right: 12px; transition: color .18s ease; }
+  footer a:hover { color: var(--gold); }
   .empty { text-align: center; color: var(--muted); padding: 32px 12px; }
   .error { background: #3a1a14; border: 1px solid #6b2f24; color: #f5c0b5; border-radius: 10px; padding: 14px; }
   .btn { font-family: inherit; }
@@ -136,23 +170,28 @@
   #create-form label { display: block; margin-bottom: 10px; font-size: 0.9rem; color: var(--muted); }
   #create-form input[type="text"], #create-form input[type="number"] {
     display: block; width: 100%; margin-top: 4px; padding: 10px;
-    background: var(--card); border: 1px solid var(--card-border); color: var(--text);
+    background: #1d1610; border: 1px solid var(--card-border); color: var(--text);
     border-radius: 8px; font-size: 1rem; font-family: inherit;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  #create-form input[type="text"]:focus, #create-form input[type="number"]:focus,
+  #wallet-amount:focus, .search-bar input:focus, #mobile-menu input[type="search"]:focus {
+    border-color: var(--amber); box-shadow: 0 0 0 3px rgba(232, 163, 61, .22); outline: none;
   }
   #create-form .bet-row { margin-top: 4px; }
   .bet-feedback { font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; color: var(--muted); word-break: break-all; }
   .bet-feedback.error { color: #f5c0b5; }
   .bet-feedback.ok { color: #7fd6a4; }
   .card.busy .bet-row .btn { opacity: 0.5; pointer-events: none; }
-  .social-row { display: flex; gap: 18px; margin: 0 0 14px; }
-  .social-row a { color: var(--muted); display: inline-flex; }
-  .social-row a:hover { color: var(--amber); }
+  .social-row { display: flex; gap: 10px; margin: 0 0 14px; }
+  .social-row a { color: var(--muted); display: inline-flex; padding: 8px; border-radius: 50%; transition: color .18s ease, background-color .18s ease; }
+  .social-row a:hover { color: var(--amber); background: rgba(232, 163, 61, .1); }
   .social-row svg { width: 22px; height: 22px; display: block; }
 
   /* ---- GnoSwap-style top nav ---- */
-  .topnav { position: sticky; top: 0; z-index: 60; background: var(--nav-bg); border-bottom: 1px solid var(--card-border); }
+  .topnav { position: sticky; top: 0; z-index: 60; background: rgba(18, 14, 10, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--card-border); box-shadow: 0 6px 20px rgba(0, 0, 0, .3); }
   .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
-  .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .brand { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.2px; color: var(--text); text-decoration: none; white-space: nowrap; }
   .brand .tavern { color: var(--amber); }
   .nav-links { display: flex; align-items: center; gap: 2px; }
   .nav-links a, .nav-links button { background: none; border: none; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; }
@@ -175,7 +214,7 @@
   .account-chip .chip-wallet-ic { width: 26px; height: 26px; border-radius: 50%; background: #123524; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #7fd6a4; }
   .account-chip .chip-wallet-ic svg { width: 15px; height: 15px; }
   .account-chip .chev { width: 14px; height: 14px; color: var(--muted); flex: none; }
-  .dropdown { display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 300px; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.55); z-index: 70; }
+  .dropdown { display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 300px; max-width: calc(100vw - 32px); background: linear-gradient(180deg, #2a2118, #221b14); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow-pop); z-index: 70; }
   .dropdown.open { display: block; }
   .dropdown h3 { margin: 0 0 8px; font-size: 0.95rem; }
   .dropdown .dropdown-note { font-size: 0.9rem; color: var(--muted); margin: 4px 0 0; }
@@ -209,9 +248,9 @@
   .page { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; }
   .layout { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(400px, 7fr); gap: 36px; align-items: start; }
   .hero { padding-top: 20px; min-width: 0; }
-  .hero-title { font-size: 3rem; line-height: 1.05; letter-spacing: -1px; margin: 0 0 12px; }
-  .hero-title .accent { color: var(--amber); }
-  .hero-sub { font-size: 1.3rem; color: var(--text); margin: 0 0 16px; }
+  .hero-title { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; line-height: 1.06; letter-spacing: -0.5px; margin: 0 0 12px; text-wrap: balance; }
+  .hero-title .accent { color: var(--gold); text-shadow: 0 2px 18px rgba(232, 163, 61, .35); }
+  .hero-sub { font-size: 1.3rem; color: #e8dcc8; margin: 0 0 16px; }
   .panel { min-width: 0; }
   .panel-toolbar { margin-bottom: 4px; }
   .panel-toolbar label { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
@@ -233,6 +272,19 @@
     .hero-title { font-size: 2rem; }
     .hero-sub { font-size: 1.1rem; }
     .account-chip { max-width: 160px; }
+    .card { padding: 16px; }
+    .btn { min-height: 44px; }
+    .bet-row .btn { min-height: 48px; }
+    .icon-btn { width: 40px; height: 40px; }
+    .page { padding: 16px 14px 40px; }
+  }
+  /* ---- Focus, selection, motion ---- */
+  html { scroll-behavior: smooth; }
+  ::selection { background: rgba(232, 163, 61, .35); }
+  button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
   }
 </style>
 </head>
@@ -1211,7 +1263,7 @@ function setLang(lang) {
 
 /* Snapshot of real on-chain state, taken at build time. Shown ONLY if the
  * live RPC fetch fails. Regenerate it (do not hand-edit market values). */
-var SNAPSHOT = {"generatedAt": "2026-11-27T03:40:24Z", "generatedAtWIB": "2026-11-27 03:40 UTC", "markets": [{"id": 1, "question": "\"TEST - Will it rain tomorrow in Sukabumi?\"", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-11-27T03:31:00Z", "deadlineLabel": "2026-11-27 03:31 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 1.0, "noBets": 1, "resolved": true, "outcome": "YES", "noWinners": false, "status": "resolved \u2014 YES won"}, {"id": 2, "question": "\"TEST - Will it snow in Jakarta tomorrow?\"", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-11-27T03:34:00Z", "deadlineLabel": "2026-11-27 03:34 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 0.0, "noBets": 0, "resolved": true, "outcome": "NO", "noWinners": true, "status": "resolved \u2014 NO won"}]};
+var SNAPSHOT = {"generatedAt": "2026-12-11T16:42:12Z", "generatedAtWIB": "2026-12-11 16:42 UTC", "markets": [{"id": 1, "question": "\"TEST - Will it rain tomorrow in Sukabumi?\"", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-11-27T03:31:00Z", "deadlineLabel": "2026-11-27 03:31 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 1.0, "noBets": 1, "resolved": true, "outcome": "YES", "noWinners": false, "status": "resolved — YES won"}, {"id": 2, "question": "\"TEST - Will it snow in Jakarta tomorrow?\"", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-11-27T03:34:00Z", "deadlineLabel": "2026-11-27 03:34 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 0.0, "noBets": 0, "resolved": true, "outcome": "NO", "noWinners": true, "status": "resolved — NO won"}, {"id": 3, "question": "Will it rain tomorrow in London?", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-11-27T03:57:00Z", "deadlineLabel": "2026-11-27 03:57 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 1.0, "noBets": 1, "resolved": true, "outcome": "YES", "noWinners": false, "status": "resolved — YES won"}, {"id": 4, "question": "Will Donald Trump announce a new tariff plan this week?", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-12-04T04:35:00Z", "deadlineLabel": "2026-12-04 04:35 UTC", "yesPool": 0.0, "yesBets": 0, "noPool": 0.0, "noBets": 0, "resolved": true, "outcome": "NO", "noWinners": true, "status": "resolved — NO won"}, {"id": 5, "question": "Will Donald Trump mention crypto in his next speech?", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-12-04T04:35:00Z", "deadlineLabel": "2026-12-04 04:35 UTC", "yesPool": 0.0, "yesBets": 0, "noPool": 0.0, "noBets": 0, "resolved": true, "outcome": "NO", "noWinners": true, "status": "resolved — NO won"}, {"id": 6, "question": "Will it rain in London on 20 December 2026?", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-12-20T23:58:00Z", "deadlineLabel": "2026-12-20 23:58 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 1.0, "noBets": 1, "resolved": false, "outcome": null, "noWinners": false, "status": "open"}, {"id": 7, "question": "Will Bitcoin close above $100,000 on 19 December 2026?", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-12-19T23:59:00Z", "deadlineLabel": "2026-12-19 23:59 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 1.0, "noBets": 1, "resolved": false, "outcome": null, "noWinners": false, "status": "open"}, {"id": 8, "question": "Will Donald Trump mention cryptocurrency in a public speech or post before 20 December 2026?", "creator": "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595", "deadline": "2026-12-20T23:59:00Z", "deadlineLabel": "2026-12-20 23:59 UTC", "yesPool": 1.0, "yesBets": 1, "noPool": 1.0, "noBets": 1, "resolved": false, "outcome": null, "noWinners": false, "status": "open"}]};
 
 function hexEncode(str) {
   var out = "";

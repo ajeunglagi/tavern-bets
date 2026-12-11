@@ -1,2 +1,9 @@
 module = "gno.land/r/g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595/tavernbets"
 gno = "0.9"
+
+[addpkg]
+  creator = "g1f32nmr66mmu8yu3kty2z9y9pvsmwtymx7yz595"
+  height = 1393858
+  max_deposit = "100000000ugnot"
+
+
